@@ -1,5 +1,5 @@
-import { dataService } from './dataService.js';
-import { stateManager } from './state.js';
+import { dataService } from "./dataService.js";
+import { stateManager } from "./state.js";
 import {
   initFirebase,
   loginWithGoogle,
@@ -8,10 +8,9 @@ import {
   loadUserSnapshot,
   bootstrapUserDocument,
   subscribeToUserState,
-  saveUserState
-} from './firebaseService.js';
-
-const SAVE_DEBOUNCE_MS = 800;
+  saveUserState,
+} from "./firebaseService.js";
+const SAVE_DEBOUNCE_MS = 200;
 
 let currentUser = null;
 let unsubscribeAuth = null;
@@ -39,7 +38,7 @@ export const syncService = {
     unsubscribeAuth = null;
     unsubscribeRemote = null;
     currentUser = null;
-  }
+  },
 };
 
 async function handleAuthChange(user) {
@@ -59,7 +58,7 @@ async function handleAuthChange(user) {
     uid: user.uid,
     displayName: user.displayName,
     email: user.email,
-    photoURL: user.photoURL
+    photoURL: user.photoURL,
   });
 
   stateManager.setLoading(true);
@@ -71,10 +70,12 @@ async function handleAuthChange(user) {
     }
     isApplyingRemote = true;
     dataService.hydrate(remoteState);
-    stateManager.markPersisted(remoteState.metadata?.lastSyncedAt ?? Date.now());
+    stateManager.markPersisted(
+      remoteState.metadata?.lastSyncedAt ?? Date.now()
+    );
     isApplyingRemote = false;
   } catch (error) {
-    console.error('Error cargando datos del usuario', error);
+    console.error("Error cargando datos del usuario", error);
     isApplyingRemote = false;
   } finally {
     stateManager.setLoading(false);
@@ -95,7 +96,9 @@ function subscribeToRemoteState(uid) {
     try {
       isApplyingRemote = true;
       dataService.hydrate(remoteState);
-      stateManager.markPersisted(remoteState.metadata?.lastSyncedAt ?? Date.now());
+      stateManager.markPersisted(
+        remoteState.metadata?.lastSyncedAt ?? Date.now()
+      );
     } finally {
       isApplyingRemote = false;
     }
@@ -123,7 +126,7 @@ async function executeSave() {
     await saveUserState(currentUser.uid, snapshot);
     stateManager.markPersisted(Date.now());
   } catch (error) {
-    console.error('Error guardando cambios en Firestore', error);
+    console.error("Error guardando cambios en Firestore", error);
   } finally {
     stateManager.setSyncing(false);
     saveTimer = null;
