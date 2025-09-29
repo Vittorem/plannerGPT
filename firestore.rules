@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    function onlyChanges(keys) {
+      // Solo se modifican estos campos y no se elimina ninguna clave existente
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly(keys)
+          && request.resource.data.diff(resource.data).removedKeys().size() == 0;
+    }
+
+    match /users/{userId} {
+      // Leer propio doc
+      allow read: if isOwner(userId);
+
+      // Crear con estructura mínima válida
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['sections','trash'])
+        && request.resource.data.sections is list
+        && request.resource.data.trash is list
+        && request.resource.data.sections.size() < 50;
+
+      // Actualizar solo sections y trash, sin borrar otras claves
+      allow update: if isOwner(userId)
+        && onlyChanges(['sections','trash'])
+        && request.resource.data.sections is list
+        && request.resource.data.trash is list
+        && request.resource.data.sections.size() < 50;
+
+      // Prohibir borrar el documento
+      allow delete: if false;
+    }
+
+    // (Opcional) Si NO usas subcolecciones bajo /users/{userId}, bloquea escrituras:
+    match /users/{userId}/{document=**} {
+      allow read: if isOwner(userId);
+      allow write: if false; // Si sí usas subcolecciones, replica una política específica aquí.
+    }
+  }
+}
