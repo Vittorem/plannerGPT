@@ -25,10 +25,6 @@ export const eventController = {
     document.addEventListener('blur', handleBlur, true);
     document.addEventListener('keydown', handleKeydown);
     stateManager.subscribe(queueSortableSetup);
-    syncService.init().catch((error) => {
-      console.error('No se pudo iniciar la sincronizaciÃ³n', error);
-      notificationService.show('No se pudo iniciar la sincronizaciÃ³n en la nube.', { type: 'error' });
-    });
   }
 };
 
@@ -41,14 +37,14 @@ function handleClick(event) {
     switch (role) {
       case 'login':
         syncService.login().catch((error) => {
-          console.error('Error al iniciar sesiÃ³n', error);
-          notificationService.show('No se pudo iniciar sesiÃ³n. IntÃ©ntalo de nuevo.', { type: 'error' });
+          console.error('Error al iniciar sesión', error);
+          notificationService.show('No se pudo iniciar sesión. Inténtalo de nuevo.', { type: 'error' });
         });
         break;
       case 'logout':
         syncService.logout().catch((error) => {
-          console.error('Error al cerrar sesiÃ³n', error);
-          notificationService.show('No se pudo cerrar sesiÃ³n.', { type: 'error' });
+          console.error('Error al cerrar sesión', error);
+          notificationService.show('No se pudo cerrar sesión.', { type: 'error' });
         });
         break;
       case 'add-category':
@@ -76,8 +72,8 @@ function handleClick(event) {
         break;
     }
   } catch (error) {
-    console.error('Error gestionando acciÃ³n', role, error);
-    notificationService.show('OcurriÃ³ un error al procesar la acciÃ³n.', { type: 'error' });
+    console.error('Error gestionando acción', role, error);
+    notificationService.show('Ocurrió un error al procesar la acción.', { type: 'error' });
   }
 }
 
@@ -139,7 +135,7 @@ function handleKeydown(event) {
 
 function createCategory() {
   const category = dataService.addCategory();
-  notificationService.show('CategorÃ­a creada.', { type: 'success' });
+  notificationService.show('Categoría creada.', { type: 'success' });
   requestAnimationFrame(() => {
     const entry = uiService.getCategoryElement(category.id);
     const input = entry?.querySelector('[data-role="category-title"]');
@@ -156,16 +152,16 @@ function toggleCategoryCollapse(categoryId) {
 function promptDeleteCategory(categoryId) {
   if (!categoryId) return;
   const entry = uiService.getCategoryElement(categoryId);
-  const categoryName = entry?.querySelector('[data-role="category-title"]').value ?? 'esta categorÃ­a';
+  const categoryName = entry?.querySelector('[data-role="category-title"]').value ?? 'esta categoría';
 
   const content = buildConfirmModal({
-    title: 'Eliminar categorÃ­a',
-    description: `Â¿Seguro que deseas eliminar "${categoryName}"? Esta acciÃ³n no se puede deshacer.`,
+    title: 'Eliminar categoría',
+    description: `¿Seguro que deseas eliminar "${categoryName}"? Esta acción no se puede deshacer.`,
     confirmLabel: 'Eliminar',
     confirmVariant: 'danger',
     onConfirm: () => {
       dataService.deleteCategory(categoryId);
-      notificationService.show('CategorÃ­a eliminada.', { type: 'success' });
+      notificationService.show('Categoría eliminada.', { type: 'success' });
     }
   });
 
@@ -175,7 +171,7 @@ function promptDeleteCategory(categoryId) {
 function addTask(categoryId) {
   if (!categoryId) return;
   const task = dataService.addTask(categoryId);
-  notificationService.show('Tarea aÃ±adida.', { type: 'success' });
+  notificationService.show('Tarea añadida.', { type: 'success' });
   requestAnimationFrame(() => {
     const list = uiService.getTasksListElement(categoryId, 'pending');
     const node = list?.querySelector(`[data-task-id="${task.id}"] textarea`);

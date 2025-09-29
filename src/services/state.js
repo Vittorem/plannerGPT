@@ -13,7 +13,7 @@ const initialState = Object.freeze({
   }
 });
 
-const state = structuredClone(initialState);
+let state = structuredClone(initialState);
 const listeners = new Set();
 
 function getSnapshot() {
@@ -31,11 +31,16 @@ function emit(change) {
 }
 
 function commit(type, payload, mutator, options = {}) {
-  mutator(state);
+  const draft = getSnapshot();
+  mutator(draft);
+  
+  Object.assign(state, draft);
+
   state.metadata.lastChangeAt = Date.now();
   if (!options.skipPersistFlag) {
     state.metadata.needsPersist = true;
   }
+  
   emit({ type, payload: payload ?? null });
 }
 

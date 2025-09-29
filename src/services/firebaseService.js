@@ -2,7 +2,7 @@ import { firebaseConfig } from '../config/firebaseConfig.js';
 import { TASK_COLUMNS } from '../constants/index.js';
 
 const FIREBASE_VERSION = '10.12.2';
-const COLLECTION_NAME = 'plannerUsers';
+const COLLECTION_NAME = 'users';
 const SCHEMA_VERSION = 1;
 const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
 
@@ -77,7 +77,7 @@ export async function initFirebase() {
 
 function ensureInitialized() {
   if (!firebaseCore) {
-    throw new Error('Firebase aÃºn no estÃ¡ inicializado.');
+    throw new Error('Firebase aún no está inicializado.');
   }
   return firebaseCore;
 }
@@ -117,7 +117,7 @@ function normalizeCategory(rawCategory, index) {
     id: typeof rawCategory.id === 'string' ? rawCategory.id : uuid(),
     name: typeof rawCategory.name === 'string' && rawCategory.name.trim()
       ? rawCategory.name.trim()
-      : `CategorÃ­a ${index + 1}`,
+      : `Categoría ${index + 1}`,
     color: typeof rawCategory.color === 'string' ? rawCategory.color : '#38bdf8',
     notes: typeof rawCategory.notes === 'string' ? rawCategory.notes : '',
     isCollapsed: Boolean(rawCategory.isCollapsed),
@@ -131,7 +131,7 @@ function normalizeTrashEntry(entry) {
   return {
     id: typeof entry.id === 'string' ? entry.id : uuid(),
     categoryId: entry.categoryId,
-    categoryName: entry.categoryName ?? 'CategorÃ­a eliminada',
+    categoryName: entry.categoryName ?? 'Categoría eliminada',
     task: normalizeTask(entry.task),
     trashedAt: typeof entry.trashedAt === 'number' ? entry.trashedAt : Date.now(),
     isRestoreAllowed: Boolean(entry.isRestoreAllowed)

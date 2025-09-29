@@ -1,8 +1,10 @@
 import './styles/main.css';
+import { syncService } from './services/syncService.js';
 import { uiService } from './services/uiService.js';
 import { eventController } from './services/eventController.js';
 
 async function bootstrap() {
+  syncService.init();
   uiService.init();
   eventController.init();
 }

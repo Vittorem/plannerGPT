@@ -16,17 +16,17 @@ service cloud.firestore {
 
       // Crear con estructura mínima válida
       allow create: if isOwner(userId)
-        && request.resource.data.keys().hasAll(['sections','trash'])
-        && request.resource.data.sections is list
+        && request.resource.data.keys().hasAll(['categories','trash'])
+        && request.resource.data.categories is list
         && request.resource.data.trash is list
-        && request.resource.data.sections.size() < 50;
+        && request.resource.data.categories.size() < 50;
 
-      // Actualizar solo sections y trash, sin borrar otras claves
+      // Actualizar solo categories y trash, sin borrar otras claves
       allow update: if isOwner(userId)
-        && onlyChanges(['sections','trash'])
-        && request.resource.data.sections is list
+        && onlyChanges(['categories','trash'])
+        && request.resource.data.categories is list
         && request.resource.data.trash is list
-        && request.resource.data.sections.size() < 50;
+        && request.resource.data.categories.size() < 50;
 
       // Prohibir borrar el documento
       allow delete: if false;
