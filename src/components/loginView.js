@@ -3,7 +3,7 @@ export function renderLoginView(container) {
     <div class="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-8 px-6 text-center" data-view="login">
       <div class="space-y-4">
         <p class="text-sm uppercase tracking-[0.35em] text-slate-500">Planner personal</p>
-        <h1 class="text-4xl font-semibold text-slate-800 md:text-5xl">Organiza tu vida con claridad</h1>
+        <h1 class="text-4xl font-semibold text-slate-800 md:text-5xl">Organiza tu vida una tarea a la vez</h1>
         <p class="text-base text-slate-500 md:text-lg">
           Inicia sesión con Google para sincronizar tus tareas y notas en la nube.
         </p>

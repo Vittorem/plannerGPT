@@ -149,111 +149,94 @@ export const uiService = {
 
 
 function handleStateChange(change, currentState) {
+  ensureBoardView(currentState);
 
   switch (change.type) {
-
     case 'user:set':
-
-      if (change.payload) {
-
-        ensureBoardView(currentState);
-
-      } else {
-
+      if (!change.payload) {
         resetBoard();
-
         renderLoginView(registry.root);
-
         registry.view = 'login';
-
       }
-
       break;
 
     case 'state:hydrate':
-
-      ensureBoardView(currentState);
-
+    case 'category:reorder':
       renderCategories(currentState.categories);
-
       updateTrashBadge(currentState.trash.length);
-
       break;
 
     case 'category:add':
-
-      ensureBoardView(currentState);
-
       renderCategories(currentState.categories, change.payload?.categoryId ?? null);
-
       updateTrashBadge(currentState.trash.length);
+      break;
 
+    case 'category:delete':
+      removeCategoryEntry(change.payload.categoryId);
+      updateEmptyState(currentState.categories.length === 0);
+      break;
+
+    case 'category:toggle:collapse':
+      const categoryEntry = registry.categoryMap.get(change.payload.categoryId);
+      if (categoryEntry) {
+        const categoryState = currentState.categories.find(c => c.id === change.payload.categoryId);
+        if (categoryState) {
+          updateCategoryEntry(categoryEntry, categoryState);
+        }
+      }
       break;
 
     case 'category:update:name':
-
     case 'category:update:notes':
-
-    case 'category:toggle:collapse':
-
-    case 'category:reorder':
-
-    case 'category:delete':
+      const catEntry = registry.categoryMap.get(change.payload.categoryId);
+      if (catEntry) {
+        const catState = currentState.categories.find(c => c.id === change.payload.categoryId);
+        if (catState) {
+          updateCategoryEntry(catEntry, catState);
+        }
+      }
+      break;
 
     case 'task:add':
-
-    case 'task:update:title':
-
-    case 'task:update:details':
-
     case 'task:move':
-
     case 'task:reorder':
+    case 'task:update:title':
+    case 'task:update:details':
+      const taskCatEntry = registry.categoryMap.get(change.payload.categoryId);
+      if (taskCatEntry) {
+        const taskCatState = currentState.categories.find(c => c.id === change.payload.categoryId);
+        if (taskCatState) {
+          updateCategoryEntry(taskCatEntry, taskCatState);
+        }
+      }
+      break;
 
     case 'task:trash:push':
-
     case 'task:trash:restore':
-
-      ensureBoardView(currentState);
-
       renderCategories(currentState.categories);
-
       updateTrashBadge(currentState.trash.length);
-
       break;
 
     case 'task:trash:delete':
-
     case 'task:trash:purge':
-
       updateTrashBadge(currentState.trash.length);
-
       break;
 
     case 'loading:set':
-
       toggleLoadingOverlay(change.payload);
-
       break;
 
     case 'syncing:set':
-
       uiService.updateSyncIndicator(Boolean(change.payload));
-
       break;
 
     case 'state:reset':
-
       resetBoard();
-
       break;
 
     default:
-
       break;
-
   }
-
 }
 
 
