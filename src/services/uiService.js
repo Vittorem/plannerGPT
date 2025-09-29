@@ -247,7 +247,7 @@ function ensureBoardView(state) {
 
   const firstRender = registry.view !== 'board';
 
-  if (firstRender) {
+  if (state.user && firstRender) {
 
     renderBoardView(registry.root, state);
 

@@ -72,8 +72,10 @@ export const stateManager = {
     state.metadata.paletteIndex = index % 1000;
   },
   setStateFromRemote(remoteState) {
+    const currentUser = state.user;
     const next = structuredClone(initialState);
     Object.assign(state, next, structuredClone(remoteState));
+    state.user = currentUser;
     state.metadata.needsPersist = false;
     emit({ type: 'state:hydrate', payload: getSnapshot() });
   },

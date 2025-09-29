@@ -23,7 +23,7 @@ service cloud.firestore {
 
       // Actualizar solo categories y trash, sin borrar otras claves
       allow update: if isOwner(userId)
-        && onlyChanges(['categories','trash'])
+        && request.resource.data.diff(resource.data).changedKeys().hasOnly(['categories', 'trash', 'metadata', 'schemaVersion'])
         && request.resource.data.categories is list
         && request.resource.data.trash is list
         && request.resource.data.categories.size() < 50;
