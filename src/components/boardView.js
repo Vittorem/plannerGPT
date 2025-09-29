@@ -5,7 +5,7 @@ export function renderBoardView(container, state) {
         <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6">
           <div>
             <h1 class="text-xl font-semibold text-slate-800">Planner personal</h1>
-            <p class="text-sm text-slate-500">Organiza, prioriza y mantÃ©n el avance de tus tareas.</p>
+            <p class="text-sm text-slate-500">Organiza, prioriza y mantén el avance de tus tareas.</p>
           </div>
           <div class="flex items-center gap-3">
             <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm">
@@ -13,7 +13,7 @@ export function renderBoardView(container, state) {
               <span data-role="profile-name" class="font-medium text-slate-700">${state.user?.displayName ?? ''}</span>
             </div>
             <button data-role="logout" class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500">
-              Cerrar sesiÃ³n
+              Cerrar sesión
             </button>
           </div>
         </div>
@@ -22,7 +22,7 @@ export function renderBoardView(container, state) {
         <div class="flex flex-wrap items-center gap-3">
           <button data-role="add-category" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100">
             <span class="h-5 w-5 rounded-full bg-emerald-500 text-white">+</span>
-            Nueva categorÃ­a
+            Nueva categoría
           </button>
           <button data-role="export-pdf" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600">
             Exportar a PDF
@@ -44,10 +44,11 @@ export function renderBoardView(container, state) {
         </div>
         <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-4 pb-16"></section>
         <div data-role="empty-state" class="hidden rounded-xl border border-dashed border-slate-300 bg-white px-8 py-16 text-center shadow-sm">
-          <h2 class="text-lg font-semibold text-slate-700">Crea tu primera categorÃ­a</h2>
-          <p class="mt-2 text-sm text-slate-500">Agrupa las tareas por proyectos o Ã¡reas para comenzar a trabajar.</p>
+          <h2 class="text-lg font-semibold text-slate-700">Crea tu primera categoría</h2>
+          <p class="mt-2 text-sm text-slate-500">Agrupa las tareas por proyectos o áreas para comenzar a trabajar.</p>
         </div>
       </main>
     </div>
   `;
 }
+

@@ -1,6 +1,8 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@source "../index.html";
+@source "../src/**/*.{js,jsx,ts,tsx}";
+
+
 
 :root {
   color-scheme: dark;
@@ -378,13 +380,14 @@ body {
 }
 
 .category__title::placeholder {
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .category__notes::placeholder {
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .task__title {
   color: #0f172a;
 }
+
