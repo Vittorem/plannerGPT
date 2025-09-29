@@ -7,21 +7,6 @@
   },
   "hosting": [
     {
-      "target": "plannergpt-9301e",
-      "public": "dist",
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**"
-      ],
-      "rewrites": [
-        {
-          "source": "**",
-          "destination": "/index.html"
-        }
-      ]
-    },
-    {
       "target": "planner-victor-2-0",
       "public": "dist",
       "ignore": [
