@@ -1,4 +1,4 @@
-﻿const containerId = 'toast-container';
+const containerId = 'toast-container';
 
 export const notificationService = {
   show(message, options = {}) {

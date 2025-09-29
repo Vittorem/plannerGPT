@@ -1,4 +1,4 @@
-﻿const initialState = Object.freeze({
+const initialState = Object.freeze({
   schemaVersion: 1,
   loading: false,
   syncing: false,

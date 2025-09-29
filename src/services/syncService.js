@@ -1,4 +1,4 @@
-﻿import { dataService } from './dataService.js';
+import { dataService } from './dataService.js';
 import { stateManager } from './state.js';
 import {
   initFirebase,

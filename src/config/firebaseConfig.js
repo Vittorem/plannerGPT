@@ -1,4 +1,4 @@
-﻿export const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: 'AIzaSyC2MCFaAdnlbzcA0Aw-N-lvW_ig0DENoe8',
   authDomain: 'plannergpt-9301e.firebaseapp.com',
   projectId: 'plannergpt-9301e',

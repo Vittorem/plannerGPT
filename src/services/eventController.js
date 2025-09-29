@@ -1,4 +1,4 @@
-﻿import Sortable from 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/modular/sortable.esm.js';
+import Sortable from 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/modular/sortable.esm.js';
 
 import { dataService } from './dataService.js';
 import { stateManager } from './state.js';
@@ -26,8 +26,8 @@ export const eventController = {
     document.addEventListener('keydown', handleKeydown);
     stateManager.subscribe(queueSortableSetup);
     syncService.init().catch((error) => {
-      console.error('No se pudo iniciar la sincronización', error);
-      notificationService.show('No se pudo iniciar la sincronización en la nube.', { type: 'error' });
+      console.error('No se pudo iniciar la sincronizaciÃ³n', error);
+      notificationService.show('No se pudo iniciar la sincronizaciÃ³n en la nube.', { type: 'error' });
     });
   }
 };
@@ -41,14 +41,14 @@ function handleClick(event) {
     switch (role) {
       case 'login':
         syncService.login().catch((error) => {
-          console.error('Error al iniciar sesión', error);
-          notificationService.show('No se pudo iniciar sesión. Inténtalo de nuevo.', { type: 'error' });
+          console.error('Error al iniciar sesiÃ³n', error);
+          notificationService.show('No se pudo iniciar sesiÃ³n. IntÃ©ntalo de nuevo.', { type: 'error' });
         });
         break;
       case 'logout':
         syncService.logout().catch((error) => {
-          console.error('Error al cerrar sesión', error);
-          notificationService.show('No se pudo cerrar sesión.', { type: 'error' });
+          console.error('Error al cerrar sesiÃ³n', error);
+          notificationService.show('No se pudo cerrar sesiÃ³n.', { type: 'error' });
         });
         break;
       case 'add-category':
@@ -76,8 +76,8 @@ function handleClick(event) {
         break;
     }
   } catch (error) {
-    console.error('Error gestionando acción', role, error);
-    notificationService.show('Ocurrió un error al procesar la acción.', { type: 'error' });
+    console.error('Error gestionando acciÃ³n', role, error);
+    notificationService.show('OcurriÃ³ un error al procesar la acciÃ³n.', { type: 'error' });
   }
 }
 
@@ -139,7 +139,7 @@ function handleKeydown(event) {
 
 function createCategory() {
   const category = dataService.addCategory();
-  notificationService.show('Categoría creada.', { type: 'success' });
+  notificationService.show('CategorÃ­a creada.', { type: 'success' });
   requestAnimationFrame(() => {
     const entry = uiService.getCategoryElement(category.id);
     const input = entry?.querySelector('[data-role="category-title"]');
@@ -156,16 +156,16 @@ function toggleCategoryCollapse(categoryId) {
 function promptDeleteCategory(categoryId) {
   if (!categoryId) return;
   const entry = uiService.getCategoryElement(categoryId);
-  const categoryName = entry?.querySelector('[data-role="category-title"]').value ?? 'esta categoría';
+  const categoryName = entry?.querySelector('[data-role="category-title"]').value ?? 'esta categorÃ­a';
 
   const content = buildConfirmModal({
-    title: 'Eliminar categoría',
-    description: `¿Seguro que deseas eliminar "${categoryName}"? Esta acción no se puede deshacer.`,
+    title: 'Eliminar categorÃ­a',
+    description: `Â¿Seguro que deseas eliminar "${categoryName}"? Esta acciÃ³n no se puede deshacer.`,
     confirmLabel: 'Eliminar',
     confirmVariant: 'danger',
     onConfirm: () => {
       dataService.deleteCategory(categoryId);
-      notificationService.show('Categoría eliminada.', { type: 'success' });
+      notificationService.show('CategorÃ­a eliminada.', { type: 'success' });
     }
   });
 
@@ -175,7 +175,7 @@ function promptDeleteCategory(categoryId) {
 function addTask(categoryId) {
   if (!categoryId) return;
   const task = dataService.addTask(categoryId);
-  notificationService.show('Tarea añadida.', { type: 'success' });
+  notificationService.show('Tarea aÃ±adida.', { type: 'success' });
   requestAnimationFrame(() => {
     const list = uiService.getTasksListElement(categoryId, 'pending');
     const node = list?.querySelector(`[data-task-id="${task.id}"] textarea`);
@@ -241,7 +241,7 @@ async function importFromPdf(file) {
     const exportedAt = payload.exportedAt ? new Date(payload.exportedAt).toLocaleString('es-MX') : 'fecha desconocida';
     const content = buildConfirmModal({
       title: 'Restaurar respaldo',
-      description: `Se reemplazar� el estado actual por un respaldo con ${categoriesCount} categor�as (generado el ${exportedAt}).`,
+      description: `Se reemplazará el estado actual por un respaldo con ${categoriesCount} categorías (generado el ${exportedAt}).`,
       confirmLabel: 'Restaurar',
       onConfirm: () => {
         dataService.hydrate(payload.state);
@@ -329,11 +329,9 @@ function initCategorySortable() {
     }
   });
 }
-  });
-}
 
 function initTaskSortables() {
-  // Limpia sortables que ya no est�n en el DOM
+  // Limpia sortables que ya no están en el DOM
   for (const [key, sortable] of sortableState.taskLists.entries()) {
     if (!document.body.contains(sortable.el)) {
       sortable.destroy();
@@ -413,7 +411,7 @@ function buildTaskModal({ category, task, columnKey, onSave, onSendToTrash }) {
     <div class="modal__body space-y-4">
       <div>
         <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500">Notas de la tarea</label>
-        <textarea data-role="task-details-input" class="mt-2 w-full min-h-[160px] rounded-xl border border-slate-700/60 bg-slate-900/60 p-3 text-sm text-slate-200 focus:border-planner-accent focus:outline-none focus:ring-2 focus:ring-planner-accent/40" placeholder="Describe el avance, pasos o informaci�n adicional..."></textarea>
+        <textarea data-role="task-details-input" class="mt-2 w-full min-h-[160px] rounded-xl border border-slate-700/60 bg-slate-900/60 p-3 text-sm text-slate-200 focus:border-planner-accent focus:outline-none focus:ring-2 focus:ring-planner-accent/40" placeholder="Describe el avance, pasos o información adicional..."></textarea>
       </div>
     </div>
     <div class="modal__footer flex flex-wrap items-center justify-between gap-3">
@@ -457,7 +455,7 @@ function buildTrashModal({ trash, onRestore, onDelete, onEmpty }) {
               <p class="mt-1 text-xs text-slate-500">${entry.categoryName}</p>
             </div>
             <div class="flex items-center gap-2">
-              <button data-role="trash-restore" data-trash-id="${entry.id}" class="rounded-full border border-planner-accent/40 px-3 py-1 text-xs font-medium text-planner-accent transition hover:bg-planner-accent/10 disabled:opacity-50" ${entry.isRestoreAllowed ? '' : 'disabled'} title="${entry.isRestoreAllowed ? 'Restaurar tarea a la categor�a original' : 'No es posible restaurar porque la categor�a original ya no existe'}">Restaurar</button>
+              <button data-role="trash-restore" data-trash-id="${entry.id}" class="rounded-full border border-planner-accent/40 px-3 py-1 text-xs font-medium text-planner-accent transition hover:bg-planner-accent/10 disabled:opacity-50" ${entry.isRestoreAllowed ? '' : 'disabled'} title="${entry.isRestoreAllowed ? 'Restaurar tarea a la categoría original' : 'No es posible restaurar porque la categoría original ya no existe'}">Restaurar</button>
               <button data-role="trash-delete" data-trash-id="${entry.id}" class="rounded-full border border-red-500/40 px-3 py-1 text-xs font-medium text-red-300 transition hover:bg-red-500/20">Eliminar</button>
             </div>
           </article>

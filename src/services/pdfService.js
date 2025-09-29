@@ -1,4 +1,4 @@
-﻿import { TASK_COLUMNS } from '../constants/index.js';
+import { TASK_COLUMNS } from '../constants/index.js';
 
 const BACKUP_PREFIX = '__PLANNER_BACKUP__::';
 const BACKUP_SUFFIX = '::END__';

@@ -1,4 +1,4 @@
-﻿const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
 
 const DIVISIONS = [
   { amount: 60, unit: 'second' },

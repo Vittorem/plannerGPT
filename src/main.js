@@ -1,4 +1,4 @@
-﻿import { uiService } from './services/uiService.js';
+import { uiService } from './services/uiService.js';
 import { eventController } from './services/eventController.js';
 
 async function bootstrap() {

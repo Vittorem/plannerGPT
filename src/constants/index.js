@@ -1,4 +1,4 @@
-﻿export const CATEGORY_COLORS = [
+export const CATEGORY_COLORS = [
   '#38bdf8',
   '#a855f7',
   '#f97316',

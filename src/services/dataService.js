@@ -1,9 +1,9 @@
-﻿import { stateManager } from './state.js';
+import { stateManager } from './state.js';
 import { CATEGORY_COLORS, TASK_COLUMNS } from '../constants/index.js';
 
 const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
 const DEFAULT_TASK_TITLE = 'Nueva tarea';
-const DEFAULT_CATEGORY_NAME = 'Nueva categoría';
+const DEFAULT_CATEGORY_NAME = 'Nueva categorÃ­a';
 
 function uuid() {
   return typeof crypto !== 'undefined' && crypto.randomUUID
@@ -21,14 +21,14 @@ function createEmptyColumns() {
 function getCategoryTuple(draft, categoryId) {
   const index = draft.categories.findIndex((category) => category.id === categoryId);
   if (index === -1) {
-    throw new Error('Categoría no encontrada');
+    throw new Error('CategorÃ­a no encontrada');
   }
   return [draft.categories[index], index];
 }
 
 function ensureColumnKey(columnKey) {
   if (!COLUMN_KEYS.includes(columnKey)) {
-    throw new Error(`Columna ${columnKey} inválida`);
+    throw new Error(`Columna ${columnKey} invÃ¡lida`);
   }
 }
 
@@ -115,7 +115,7 @@ export const dataService = {
         .filter(Boolean);
 
       if (nextCategories.length !== draft.categories.length) {
-        throw new Error('Los identificadores de categorías no son válidos.');
+        throw new Error('Los identificadores de categorÃ­as no son vÃ¡lidos.');
       }
 
       nextCategories.forEach((category, index) => {
@@ -255,13 +255,13 @@ export const dataService = {
       const [entry] = draft.trash.splice(index, 1);
       if (!entry.isRestoreAllowed) {
         draft.trash.splice(index, 0, entry);
-        throw new Error('La categoría original ya no existe.');
+        throw new Error('La categorÃ­a original ya no existe.');
       }
       const category = draft.categories.find((categoryItem) => categoryItem.id === entry.categoryId);
       if (!category) {
         entry.isRestoreAllowed = false;
         draft.trash.splice(index, 0, entry);
-        throw new Error('La categoría original no está disponible.');
+        throw new Error('La categorÃ­a original no estÃ¡ disponible.');
       }
       const task = {
         ...entry.task,
