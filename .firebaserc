@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "plannergpt-9301e"
+  },
+  "targets": {
+    "plannergpt-9301e": {
+      "hosting": {
+        "planner-victor-2-0": [
+          "planner-victor-2-0"
+        ]
+      }
+    }
   }
 }

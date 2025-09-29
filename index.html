@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-100">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlannerGPT</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23059669' d='M7 4a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm0 2h10a1 1 0 0 1 1 1v2H6V7a1 1 0 0 1 1-1Zm-1 5h12v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8Z'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body class="h-full bg-slate-100 text-slate-900">
+    <div id="app" class="min-h-full"></div>
+
+    <template id="category-template">
+      <section class="category flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
+        <header class="category__header flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-4">
+          <div class="flex items-center gap-3">
+            <span class="category__color h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+            <input class="category__title w-full max-w-xs rounded-lg border border-slate-200 bg-white px-3 py-2 text-base font-semibold text-slate-800 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" placeholder="Nombre de la categoría" />
+          </div>
+          <div class="flex items-center gap-2 text-sm text-slate-500">
+            <button class="category__collapse inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-emerald-300 hover:text-emerald-500" title="Colapsar sección">
+              <span class="sr-only">Colapsar</span>
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <button class="category__delete inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100" title="Eliminar sección">
+              <span class="sr-only">Eliminar</span>
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M9 2a1 1 0 0 0-.894.553L7.382 4H4a1 1 0 1 0 0 2h.293l.823 10.266A2 2 0 0 0 7.11 18h5.78a2 2 0 0 0 1.994-1.734L15.707 6H16a1 1 0 1 0 0-2h-3.382l-.724-1.447A1 1 0 0 0 11 2H9Zm1 5a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V8a1 1 0 0 1 1-1Zm-3 1a1 1 0 0 1 2 0v6a1 1 0 1 1-2 0V8Z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div class="category__body grid gap-4 p-4">
+          <div class="category__board grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
+          <textarea class="category__notes min-h-[120px] resize-y rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" placeholder="Notas de la categoría..."></textarea>
+          <button class="category__add-task inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white">+</span>
+            Añadir tarea
+          </button>
+        </div>
+      </section>
+    </template>
+
+    <template id="task-template">
+      <article class="task flex flex-col gap-2 rounded-lg border border-transparent bg-white p-3 shadow-sm transition hover:shadow-md">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex-1 space-y-2">
+            <span class="task__meta inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600"></span>
+            <textarea class="task__title w-full resize-none bg-transparent text-sm font-medium text-slate-800 outline-none" rows="1"></textarea>
+          </div>
+          <button class="task__details inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-emerald-300 hover:text-emerald-500" title="Notas de la tarea">
+            <span class="sr-only">Notas</span>
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M5.5 7a1.5 1.5 0 0 1 3 0v.5h-3V7ZM9 7a3 3 0 1 0-6 0v6a3 3 0 1 0 6 0V7Z" />
+              <path d="M12 5a1 1 0 0 0-1 1v8a4 4 0 0 0 8 0V6a1 1 0 1 0-2 0v8a2 2 0 1 1-4 0V6a1 1 0 0 0-1-1Z" />
+            </svg>
+          </button>
+        </div>
+      </article>
+    </template>
+
+    <div id="modal-root"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
