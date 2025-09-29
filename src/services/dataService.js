@@ -289,7 +289,7 @@ export const dataService = {
     });
   },
   getSerializableState() {
-    const { user, loading, syncing, ...rest } = stateManager.getState();
+    const { loading, syncing, ...rest } = stateManager.getState();
     return rest;
   }
 };

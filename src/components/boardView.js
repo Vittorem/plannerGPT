@@ -9,7 +9,7 @@ export function renderBoardView(container, state) {
           </div>
           <div class="flex items-center gap-3">
             <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm">
-              <img data-role="profile-photo" class="h-9 w-9 rounded-full border border-slate-200 object-cover" alt="Avatar" src="${state.user?.photoURL ?? ''}" referrerpolicy="no-referrer" />
+              <img data-role="profile-photo" class="h-9 w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${state.user?.photoURL ?? ''}" referrerpolicy="no-referrer" />
               <span data-role="profile-name" class="font-medium text-slate-700">${state.user?.displayName ?? ''}</span>
             </div>
             <button data-role="logout" class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500">
@@ -21,10 +21,15 @@ export function renderBoardView(container, state) {
       <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-8">
         <div class="flex flex-wrap items-center gap-3">
           <button data-role="add-category" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100">
-            <span class="h-5 w-5 rounded-full bg-emerald-500 text-white">+</span>
+            <svg class="-ml-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+            </svg>
             Nueva categoría
           </button>
           <button data-role="export-pdf" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+            </svg>
             Exportar a PDF
           </button>
           <label class="relative inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600">
@@ -51,4 +56,3 @@ export function renderBoardView(container, state) {
     </div>
   `;
 }
-
