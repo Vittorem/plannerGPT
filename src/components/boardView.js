@@ -3,14 +3,18 @@ export function renderBoardView(container, state) {
     <div class="flex min-h-screen flex-col bg-slate-100" data-view="board">
       <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6">
-          <div>
+          <div class="min-w-0 flex-1">
             <h1 class="text-xl font-semibold text-slate-800">Planner personal</h1>
-            <p class="text-sm text-slate-500">Organiza, prioriza y mantén el avance de tus tareas.</p>
+            <p class="truncate text-sm text-slate-500">Organiza, prioriza y mantén el avance de tus tareas.</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex shrink-0 items-center gap-3">
             <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm">
-              <img data-role="profile-photo" class="h-9 w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${state.user?.photoURL ?? ''}" referrerpolicy="no-referrer" />
-              <span data-role="profile-name" class="font-medium text-slate-700">${state.user?.displayName ?? ''}</span>
+              <img data-role="profile-photo" class="h-9 w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${
+                state.user?.photoURL ?? ""
+              }" referrerpolicy="no-referrer" />
+              <span data-role="profile-name" class="font-medium text-slate-700">${
+                state.user?.displayName ?? ""
+              }</span>
             </div>
             <button data-role="logout" class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500">
               Cerrar sesión
@@ -47,7 +51,7 @@ export function renderBoardView(container, state) {
             <span class="sr-only">Sincronizando</span>
           </div>
         </div>
-        <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-4 pb-16"></section>
+        <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-6 pb-16 lg:grid-cols-1"></section>
         <div data-role="empty-state" class="hidden rounded-xl border border-dashed border-slate-300 bg-white px-8 py-16 text-center shadow-sm">
           <h2 class="text-lg font-semibold text-slate-700">Crea tu primera categoría</h2>
           <p class="mt-2 text-sm text-slate-500">Agrupa las tareas por proyectos o áreas para comenzar a trabajar.</p>

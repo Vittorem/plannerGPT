@@ -552,9 +552,13 @@ function buildTrashModal({ trash, onRestore, onDelete, onEmpty }) {
   wrapper.innerHTML = `
     <div class="modal__header flex items-center justify-between">
       <h2 class="text-lg font-semibold text-slate-100">Papelera</h2>
-      <button data-role="modal-close" class="rounded-full border border-slate-700/60 p-2 text-slate-400 transition hover:text-slate-100">&times;</button>
+      <button data-role="modal-close" class="grid h-8 w-8 place-items-center rounded-full border border-slate-700/60 text-slate-400 transition hover:text-slate-100">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
     </div>
-    <div class="modal__body space-y-3">
+    <div class="modal__body max-h-[60vh] space-y-3 overflow-y-auto">
       ${itemsMarkup}
     </div>
     <div class="modal__footer flex items-center justify-between gap-3">

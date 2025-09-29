@@ -438,6 +438,24 @@ function ensureCategoryEntry(category) {
 
   addTaskButton.dataset.role = "category-add-task";
 
+  // Event listener para las pestañas en móvil
+  board.addEventListener("click", (event) => {
+    const tabButton = event.target.closest("[data-role='column-tab']");
+    if (!tabButton) return;
+
+    const { columnKey } = tabButton.dataset;
+    board
+      .querySelectorAll("[data-role='column-tab']")
+      .forEach((btn) => btn.classList.remove("active"));
+    tabButton.classList.add("active");
+
+    board
+      .querySelectorAll(".board-column")
+      .forEach((col) =>
+        col.classList.toggle("hidden", col.dataset.columnKey !== columnKey)
+      );
+  });
+
   entry = {
     id: category.id,
 
@@ -520,6 +538,20 @@ function updateCategoryEntry(entry, category, autoFocus = false) {
 
     entry.titleInput.select?.();
   }
+}
+function createMobileTabs(board, categoryId) {
+  const tabsContainer = document.createElement("div");
+  tabsContainer.className = "category__tabs"; // Usado para ocultar en desktop
+  TASK_COLUMNS.forEach((column, index) => {
+    const tabButton = document.createElement("button");
+    tabButton.className = "category__tab";
+    if (index === 0) tabButton.classList.add("active");
+    tabButton.dataset.role = "column-tab";
+    tabButton.dataset.columnKey = column.key;
+    tabButton.textContent = column.label;
+    tabsContainer.appendChild(tabButton);
+  });
+  board.before(tabsContainer);
 }
 
 function renderTasksForColumn(categoryId, columnKey, tasks, listElement) {
