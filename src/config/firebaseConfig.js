@@ -1,8 +1,9 @@
 ﻿export const firebaseConfig = {
-  apiKey: 'TU_API_KEY',
-  authDomain: 'TU_PROYECTO.firebaseapp.com',
-  projectId: 'TU_PROYECTO',
-  storageBucket: 'TU_PROYECTO.appspot.com',
-  messagingSenderId: 'TU_MESSAGING_SENDER_ID',
-  appId: 'TU_APP_ID'
+  apiKey: 'AIzaSyC2MCFaAdnlbzcA0Aw-N-lvW_ig0DENoe8',
+  authDomain: 'plannergpt-9301e.firebaseapp.com',
+  projectId: 'plannergpt-9301e',
+  storageBucket: 'plannergpt-9301e.firebasestorage.app',
+  messagingSenderId: '38481854869',
+  appId: '1:38481854869:web:8474349a35dc30f40b369c',
+  measurementId: 'G-4YEK6FGN4C'
 };
