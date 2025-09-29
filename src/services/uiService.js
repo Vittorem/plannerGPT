@@ -618,7 +618,9 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
 
   entry.detailsButton.classList.remove("hidden");
 
-  autoResizeTextarea(entry.titleInput);
+  requestAnimationFrame(() => {
+    autoResizeTextarea(entry.titleInput);
+  });
 }
 
 function removeCategoryEntry(categoryId) {
@@ -720,9 +722,12 @@ function getTaskKey(categoryId, taskId) {
 }
 
 function autoResizeTextarea(textarea) {
+  if (!textarea || !document.body.contains(textarea)) return;
   textarea.style.height = "auto";
-
-  const nextHeight = Math.max(textarea.scrollHeight, 32);
-
+  const computedStyle = getComputedStyle(textarea);
+  const borderTop = parseFloat(computedStyle.borderTopWidth);
+  const borderBottom = parseFloat(computedStyle.borderBottomWidth);
+  const verticalBorders = borderTop + borderBottom;
+  const nextHeight = Math.max(textarea.scrollHeight + verticalBorders, 32);
   textarea.style.height = `${nextHeight}px`;
 }

@@ -106,10 +106,6 @@ function handleInput(event) {
   if (role === "task-title") {
     autoResizeTextarea(event.target);
   }
-
-  if (role === "task-title") {
-    autoResizeTextarea(event.target);
-  }
 }
 
 function handleChange(event) {
@@ -607,11 +603,6 @@ function buildTrashModal({ trash, onRestore, onDelete, onEmpty }) {
 }
 
 function autoResizeTextarea(textarea) {
-  textarea.style.height = "auto";
-  const computedStyle = getComputedStyle(textarea);
-  const nextHeight =
-    textarea.scrollHeight +
-    parseFloat(computedStyle.borderTopWidth) +
-    parseFloat(computedStyle.borderBottomWidth);
-  textarea.style.height = `${nextHeight}px`;
+  // Esta función se ha movido a uiService.js para centralizarla.
+  // uiService se encarga ahora de llamar a su propia versión.
 }
