@@ -246,7 +246,7 @@ function openTaskDetails(categoryId, taskId) {
   }
   if (!locatedTask) return;
 
-  const content = buildTaskModal({
+  buildTaskModal({
     category,
     task: locatedTask,
     columnKey: locatedColumn,
@@ -268,8 +268,6 @@ function openTaskDetails(categoryId, taskId) {
       }
     },
   });
-
-  uiService.openModal(content);
 }
 
 function toggleTaskActionsMenu(button, forceState) {

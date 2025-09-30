@@ -69,6 +69,19 @@
 
     <div id="modal-root"></div>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/main.js"></script>    <style>
+      /* Estilos para hacer la barra de herramientas de Quill pegajosa (sticky) */
+      .ql-toolbar.ql-snow {
+        position: sticky;
+        top: 0;
+        z-index: 10; /* Asegura que esté por encima del contenido */
+        background-color: #ffffff; /* Evita que el texto de abajo se vea a través */
+        border-bottom: 1px solid #ccc !important; /* Separador visual */
+      }
+      #quill-editor .ql-editor {
+        min-height: 160px;
+      }
+    </style>
+
   </body>
 </html>
