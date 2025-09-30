@@ -1,11 +1,11 @@
-import { TASK_COLUMNS } from '../constants/index.js';
+import { TASK_COLUMNS } from "../constants/index.js";
 
-const BACKUP_PREFIX = '__PLANNER_BACKUP__::';
-const BACKUP_SUFFIX = '::END__';
+const BACKUP_PREFIX = "__PLANNER_BACKUP__::";
+const BACKUP_SUFFIX = "::END__";
 
 function toBase64(str) {
   const bytes = new TextEncoder().encode(str);
-  let binary = '';
+  let binary = "";
   bytes.forEach((byte) => {
     binary += String.fromCharCode(byte);
   });
@@ -20,38 +20,45 @@ function fromBase64(base64) {
 
 function formatDateForFilename(date = new Date()) {
   const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  const hh = String(date.getHours()).padStart(2, '0');
-  const min = String(date.getMinutes()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const hh = String(date.getHours()).padStart(2, "0");
+  const min = String(date.getMinutes()).padStart(2, "0");
   return `${yyyy}${mm}${dd}-${hh}${min}`;
 }
 
+function stripHtml(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return doc.body.textContent || "";
+}
+
 export async function exportPlannerState({ state, user }) {
-  const { jsPDF } = await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm');
-  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const { jsPDF } = await import(
+    "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm"
+  );
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
   const margin = 48;
   const lineHeight = 18;
   let cursorY = margin;
 
-  doc.setFont('helvetica', 'bold');
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.text('Planner personal - Respaldo', margin, cursorY);
+  doc.text("Planner personal - Respaldo", margin, cursorY);
   cursorY += lineHeight * 1.4;
 
   doc.setFontSize(11);
-  doc.setFont('helvetica', 'normal');
-  doc.text(`Usuario: ${user?.displayName ?? 'Invitado'}`, margin, cursorY);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Usuario: ${user?.displayName ?? "Invitado"}`, margin, cursorY);
   cursorY += lineHeight;
-  doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, margin, cursorY);
+  doc.text(`Generado: ${new Date().toLocaleString("es-MX")}`, margin, cursorY);
   cursorY += lineHeight * 1.8;
 
-  doc.setFont('helvetica', 'bold');
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
-  doc.text('Resumen de categorías', margin, cursorY);
+  doc.text("Resumen de categorías", margin, cursorY);
   cursorY += lineHeight * 1.4;
 
-  doc.setFont('helvetica', 'normal');
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
 
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -69,12 +76,12 @@ export async function exportPlannerState({ state, user }) {
       cursorY = margin;
     }
 
-    doc.setFont('helvetica', 'bold');
+    doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
     doc.text(`${index + 1}. ${category.name}`, margin, cursorY);
     cursorY += lineHeight;
 
-    doc.setFont('helvetica', 'normal');
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     if (category.notes) {
       cursorY += writeText(`Notas: ${category.notes}`, margin, cursorY);
@@ -83,19 +90,23 @@ export async function exportPlannerState({ state, user }) {
 
     TASK_COLUMNS.forEach((column) => {
       const tasks = category.tasks[column.key] ?? [];
-      doc.setFont('helvetica', 'bold');
+      doc.setFont("helvetica", "bold");
       doc.text(`${column.label} (${tasks.length})`, margin, cursorY);
       cursorY += lineHeight * 0.9;
 
-      doc.setFont('helvetica', 'normal');
+      doc.setFont("helvetica", "normal");
       if (tasks.length === 0) {
-        doc.text('- --', margin + 16, cursorY);
+        doc.text("- --", margin + 16, cursorY);
         cursorY += lineHeight;
       } else {
         tasks.forEach((task) => {
           cursorY += writeText(`• ${task.title}`, margin + 16, cursorY);
           if (task.details) {
-            cursorY += writeText(`   ${task.details}`, margin + 24, cursorY);
+            cursorY += writeText(
+              `   ${stripHtml(task.details)}`,
+              margin + 24,
+              cursorY
+            );
           }
           cursorY += lineHeight * 0.4;
         });
@@ -110,15 +121,19 @@ export async function exportPlannerState({ state, user }) {
       doc.addPage();
       cursorY = margin;
     }
-    doc.setFont('helvetica', 'bold');
+    doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
-    doc.text('Papelera', margin, cursorY);
+    doc.text("Papelera", margin, cursorY);
     cursorY += lineHeight;
-    doc.setFont('helvetica', 'normal');
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
 
     state.trash.forEach((entry) => {
-      cursorY += writeText(`• ${entry.task.title} (${entry.categoryName})`, margin + 16, cursorY);
+      cursorY += writeText(
+        `• ${entry.task.title} (${entry.categoryName})`,
+        margin + 16,
+        cursorY
+      );
       cursorY += lineHeight * 0.4;
     });
   }
@@ -128,18 +143,18 @@ export async function exportPlannerState({ state, user }) {
     exportedAt: new Date().toISOString(),
     user: {
       uid: user?.uid ?? null,
-      displayName: user?.displayName ?? 'Invitado'
+      displayName: user?.displayName ?? "Invitado",
     },
-    state
+    state,
   };
 
   const base64 = toBase64(JSON.stringify(backupPayload));
   const marker = `${BACKUP_PREFIX}${base64}${BACKUP_SUFFIX}`;
 
   doc.setProperties({
-    title: 'Planner personal',
-    subject: 'Respaldo',
-    keywords: marker
+    title: "Planner personal",
+    subject: "Respaldo",
+    keywords: marker,
   });
 
   doc.setFontSize(4);
@@ -153,23 +168,23 @@ export async function exportPlannerState({ state, user }) {
 
 export async function importPlannerState(file) {
   const buffer = await file.arrayBuffer();
-  const text = new TextDecoder('latin1').decode(buffer);
+  const text = new TextDecoder("latin1").decode(buffer);
 
   const start = text.indexOf(BACKUP_PREFIX);
   const end = text.indexOf(BACKUP_SUFFIX, start + BACKUP_PREFIX.length);
   if (start === -1 || end === -1) {
-    throw new Error('No se encontró un respaldo válido dentro del PDF.');
+    throw new Error("No se encontró un respaldo válido dentro del PDF.");
   }
   const base64 = text.slice(start + BACKUP_PREFIX.length, end);
   try {
     const json = fromBase64(base64);
     const payload = JSON.parse(json);
     if (!payload?.state) {
-      throw new Error('El archivo no contiene información de estado.');
+      throw new Error("El archivo no contiene información de estado.");
     }
     return payload;
   } catch (error) {
-    console.error('Error interpretando el respaldo', error);
-    throw new Error('No se pudo leer el respaldo del archivo.');
+    console.error("Error interpretando el respaldo", error);
+    throw new Error("No se pudo leer el respaldo del archivo.");
   }
 }

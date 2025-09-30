@@ -525,7 +525,9 @@ function buildTaskModal({ category, task, columnKey, onSave, onSendToTrash }) {
     <div class="modal__body space-y-4">
       <div>
         <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500">Notas de la tarea</label>
-        <textarea data-role="task-details-input" class="mt-2 w-full min-h-[160px] rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800 focus:border-planner-accent focus:outline-none focus:ring-2 focus:ring-planner-accent/40" placeholder="Describe el avance, pasos o información adicional..."></textarea>
+        <div data-role="quill-editor-container" class="mt-2">
+          <div id="quill-editor"></div>
+        </div>
       </div>
     </div>
     <div class="modal__footer flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -539,8 +541,6 @@ function buildTaskModal({ category, task, columnKey, onSave, onSendToTrash }) {
     </div>
   `;
 
-  const textarea = wrapper.querySelector('[data-role="task-details-input"]');
-  textarea.value = task.details ?? "";
   const sendTrashButton = wrapper.querySelector(
     '[data-role="task-send-trash"]'
   );
@@ -549,6 +549,27 @@ function buildTaskModal({ category, task, columnKey, onSave, onSendToTrash }) {
     sendTrashButton.title =
       "Solo se pueden enviar a la papelera las tareas terminadas.";
   }
+
+  // Se abre el modal ANTES de inicializar Quill
+  uiService.openModal(wrapper);
+
+  // Ahora que el modal está en el DOM, podemos inicializar Quill
+  const quill = new Quill("#quill-editor", {
+    modules: {
+      toolbar: [
+        [{ header: [1, 2, false] }],
+        ["bold", "italic", "underline"],
+        [{ list: "ordered" }, { list: "bullet" }],
+        [{ color: [] }, { background: [] }],
+        ["clean"],
+      ],
+    },
+    placeholder: "Describe el avance, pasos o información adicional...",
+    theme: "snow",
+  });
+
+  // Carga el contenido existente en el editor
+  quill.root.innerHTML = task.details ?? "";
 
   wrapper
     .querySelector('[data-role="modal-close"]')
@@ -559,12 +580,11 @@ function buildTaskModal({ category, task, columnKey, onSave, onSendToTrash }) {
   wrapper
     .querySelector('[data-role="task-save"]')
     .addEventListener("click", () => {
-      onSave?.(textarea.value);
+      // Guarda el contenido como HTML
+      onSave?.(quill.root.innerHTML);
       uiService.closeTopModal();
     });
   sendTrashButton.addEventListener("click", () => onSendToTrash?.());
-
-  return wrapper;
 }
 
 function buildTrashModal({ trash, onRestore, onDelete, onEmpty }) {
