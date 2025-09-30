@@ -466,18 +466,18 @@ function buildTaskModal({ category, task, columnKey, onSave, onSendToTrash }) {
   wrapper.innerHTML = `
     <div class="modal__header flex items-center justify-between gap-3">
       <div>
-        <p class="text-xs uppercase tracking-[0.3em] text-slate-300">${category.name}</p>
-        <h2 class="mt-1 text-lg font-semibold text-slate-100">${task.title}</h2>
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-500">${category.name}</p>
+        <h2 class="mt-1 text-lg font-semibold text-slate-900">"${task.title}"</h2>
       </div>
       <button data-role="modal-close" class="rounded-full border border-slate-700/60 p-2 text-slate-400 transition hover:text-slate-100">&times;</button>
     </div>
     <div class="modal__body space-y-4">
       <div>
-        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-300">Notas de la tarea</label>
-        <textarea data-role="task-details-input" class="mt-2 w-full min-h-[160px] rounded-xl border border-slate-700/60 bg-slate-900/60 p-3 text-sm text-slate-200 focus:border-planner-accent focus:outline-none focus:ring-2 focus:ring-planner-accent/40" placeholder="Describe el avance, pasos o información adicional..."></textarea>
+        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500">Notas de la tarea</label>
+        <textarea data-role="task-details-input" class="mt-2 w-full min-h-[160px] rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800 focus:border-planner-accent focus:outline-none focus:ring-2 focus:ring-planner-accent/40" placeholder="Describe el avance, pasos o información adicional..."></textarea>
       </div>
     </div>
-    <div class="modal__footer flex flex-wrap items-center justify-between gap-3">
+    <div class="modal__footer flex flex-wrap items-center justify-between gap-3 pt-2">
       <button data-role="task-send-trash" class="inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20">
         Enviar a la papelera
       </button>
