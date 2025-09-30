@@ -17,6 +17,9 @@ const sortableState = {
   pendingSetup: false,
 };
 
+// Helper para detectar la vista móvil. Usamos 768px como punto de quiebre.
+const isMobileView = () => window.innerWidth < 768;
+
 export const eventController = {
   init() {
     document.addEventListener("click", handleClick);
@@ -24,6 +27,9 @@ export const eventController = {
     document.addEventListener("change", handleChange);
     document.addEventListener("blur", handleBlur, true);
     document.addEventListener("keydown", handleKeydown);
+    // Escucha cambios en el tamaño de la ventana para activar/desactivar SortableJS
+    window.addEventListener("resize", () => queueSortableSetup());
+
     stateManager.subscribe(queueSortableSetup);
     syncService.init().catch((error) => {
       console.error("No se pudo iniciar la sincronización", error);
@@ -71,6 +77,9 @@ function handleClick(event) {
       case "category-add-task":
         addTask(actionNode.dataset.categoryId);
         break;
+      case "task-actions-menu":
+        toggleTaskActionsMenu(actionNode);
+        break;
       case "task-details":
         openTaskDetails(
           actionNode.dataset.categoryId,
@@ -92,6 +101,15 @@ function handleClick(event) {
       type: "error",
     });
   }
+}
+
+// Cierra los menús de acciones de tareas si se hace clic fuera de ellos.
+function closeAllTaskActionMenus(exceptNode) {
+  document
+    .querySelectorAll('[data-role="task-actions-menu"][aria-expanded="true"]')
+    .forEach((button) => {
+      if (button !== exceptNode) toggleTaskActionsMenu(button, false);
+    });
 }
 
 function handleInput(event) {
@@ -254,6 +272,31 @@ function openTaskDetails(categoryId, taskId) {
   uiService.openModal(content);
 }
 
+function toggleTaskActionsMenu(button, forceState) {
+  const isExpanded = button.getAttribute("aria-expanded") === "true";
+  const shouldOpen = forceState === undefined ? !isExpanded : forceState;
+
+  if (shouldOpen) {
+    // Cierra otros menús antes de abrir uno nuevo.
+    closeAllTaskActionMenus(button);
+  }
+
+  button.setAttribute("aria-expanded", shouldOpen);
+  const menu = button.nextElementSibling;
+  if (menu) {
+    menu.classList.toggle("hidden", !shouldOpen);
+  }
+}
+
+function moveTaskFromMenu(categoryId, taskId, targetColumn) {
+  if (!categoryId || !taskId || !targetColumn) return;
+  // Mueve la tarea al inicio (índice 0) de la columna de destino.
+  dataService.moveTask(categoryId, taskId, targetColumn, 0);
+  notificationService.show("Tarea movida.", { type: "success" });
+  // Cierra todos los menús después de la acción.
+  closeAllTaskActionMenus();
+}
+
 async function exportToPdf() {
   try {
     const state = dataService.getSerializableState();
@@ -344,6 +387,14 @@ function queueSortableSetup() {
   if (sortableState.pendingSetup) return;
   sortableState.pendingSetup = true;
   requestAnimationFrame(() => {
+    // Destruye todas las instancias de Sortable si estamos en vista móvil
+    if (isMobileView()) {
+      destroyAllSortables();
+      sortableState.pendingSetup = false;
+      // Forzamos un re-render de la UI para que muestre los botones de acciones en móvil.
+      uiService.render(stateManager.getState()); // Llamada corregida
+      return;
+    }
     sortableState.pendingSetup = false;
     initCategorySortable();
     initTaskSortables();
@@ -354,14 +405,7 @@ function initCategorySortable() {
   const board = document.querySelector('[data-role="categories-board"]');
   if (!board) return;
 
-  if (
-    sortableState.categories &&
-    !document.body.contains(sortableState.categories.el)
-  ) {
-    sortableState.categories.destroy();
-    sortableState.categories = null;
-  }
-
+  // Si ya existe o estamos en móvil, no hacemos nada.
   if (sortableState.categories) return;
 
   sortableState.categories = Sortable.create(board, {
@@ -378,14 +422,6 @@ function initCategorySortable() {
 }
 
 function initTaskSortables() {
-  // Limpia sortables que ya no están en el DOM
-  for (const [key, sortable] of sortableState.taskLists.entries()) {
-    if (!document.body.contains(sortable.el)) {
-      sortable.destroy();
-      sortableState.taskLists.delete(key);
-    }
-  }
-
   document.querySelectorAll('[data-role="tasks-list"]').forEach((list) => {
     const key = list.dataset.categoryId + ":" + list.dataset.columnKey;
     if (sortableState.taskLists.has(key)) return;
@@ -402,6 +438,21 @@ function initTaskSortables() {
 
     sortableState.taskLists.set(key, sortable);
   });
+}
+
+function destroyAllSortables() {
+  if (sortableState.categories) {
+    sortableState.categories.destroy();
+    sortableState.categories = null;
+  }
+  for (const [key, sortable] of sortableState.taskLists.entries()) {
+    if (sortable) {
+      sortable.destroy();
+    }
+    sortableState.taskLists.delete(key);
+  }
+  // Limpia el mapa por completo
+  sortableState.taskLists.clear();
 }
 
 function handleTaskSort(event, categoryId, columnKey) {
