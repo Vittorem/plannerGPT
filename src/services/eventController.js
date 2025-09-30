@@ -202,18 +202,19 @@ function promptDeleteCategory(categoryId) {
     entry?.querySelector('[data-role="category-title"]').value ??
     "esta categoría";
 
-  const content = buildConfirmModal({
-    title: "Eliminar categoría",
-    description: `¿Seguro que deseas eliminar "${categoryName}"? Esta acción no se puede deshacer.`,
-    confirmLabel: "Eliminar",
-    confirmVariant: "danger",
-    onConfirm: () => {
-      dataService.deleteCategory(categoryId);
-      notificationService.show("Categoría eliminada.", { type: "success" });
-    },
-  });
-
-  uiService.openModal(content);
+  uiService.openModal(
+    buildConfirmModal({
+      title: "Eliminar categoría",
+      description: `¿Seguro que deseas eliminar "${categoryName}"? Esta acción no se puede deshacer.`,
+      confirmLabel: "Eliminar",
+      confirmVariant: "danger",
+      onConfirm: () => {
+        dataService.deleteCategory(categoryId);
+        notificationService.show("Categoría eliminada.", { type: "success" });
+        uiService.closeTopModal();
+      },
+    })
+  );
 }
 
 function addTask(categoryId) {
@@ -316,18 +317,20 @@ async function importFromPdf(file) {
     const exportedAt = payload.exportedAt
       ? new Date(payload.exportedAt).toLocaleString("es-MX")
       : "fecha desconocida";
-    const content = buildConfirmModal({
-      title: "Restaurar respaldo",
-      description: `Se reemplazará el estado actual por un respaldo con ${categoriesCount} categorías (generado el ${exportedAt}).`,
-      confirmLabel: "Restaurar",
-      onConfirm: () => {
-        dataService.hydrate(payload.state);
-        notificationService.show("Respaldo importado correctamente.", {
-          type: "success",
-        });
-      },
-    });
-    uiService.openModal(content);
+    uiService.openModal(
+      buildConfirmModal({
+        title: "Restaurar respaldo",
+        description: `Se reemplazará el estado actual por un respaldo con ${categoriesCount} categorías (generado el ${exportedAt}).`,
+        confirmLabel: "Restaurar",
+        onConfirm: () => {
+          dataService.hydrate(payload.state);
+          notificationService.show("Respaldo importado correctamente.", {
+            type: "success",
+          });
+          uiService.closeTopModal();
+        },
+      })
+    );
   } catch (error) {
     console.error("Error importando PDF", error);
     notificationService.show(error.message ?? "No se pudo importar el PDF.", {
@@ -338,28 +341,29 @@ async function importFromPdf(file) {
 
 function openTrashModal() {
   const state = stateManager.getState();
-  const content = buildTrashModal({
-    trash: state.trash,
-    onRestore: (trashId) => {
-      try {
-        dataService.restoreTaskFromTrash(trashId);
-        notificationService.show("Tarea restaurada.", { type: "success" });
-      } catch (error) {
-        notificationService.show(error.message, { type: "error" });
-      }
-    },
-    onDelete: (trashId) => {
-      dataService.deleteTrashItem(trashId);
-      notificationService.show("Tarea eliminada de la papelera.", {
-        type: "success",
-      });
-    },
-    onEmpty: () => {
-      dataService.purgeTrash();
-      notificationService.show("Papelera vaciada.", { type: "success" });
-    },
-  });
-  uiService.openModal(content);
+  uiService.openModal(
+    buildTrashModal({
+      trash: state.trash,
+      onRestore: (trashId) => {
+        try {
+          dataService.restoreTaskFromTrash(trashId);
+          notificationService.show("Tarea restaurada.", { type: "success" });
+        } catch (error) {
+          notificationService.show(error.message, { type: "error" });
+        }
+      },
+      onDelete: (trashId) => {
+        dataService.deleteTrashItem(trashId);
+        notificationService.show("Tarea eliminada de la papelera.", {
+          type: "success",
+        });
+      },
+      onEmpty: () => {
+        dataService.purgeTrash();
+        notificationService.show("Papelera vaciada.", { type: "success" });
+      },
+    })
+  );
 }
 
 function scheduleNotesUpdate(categoryId, value) {
@@ -503,7 +507,6 @@ function buildConfirmModal({
     .querySelector('[data-role="modal-confirm"]')
     .addEventListener("click", () => {
       onConfirm?.();
-      uiService.closeTopModal();
     });
 
   return wrapper;
