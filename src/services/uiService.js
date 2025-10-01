@@ -528,11 +528,19 @@ function updateCategoryEntry(entry, category, autoFocus = false) {
 
   entry.headerColor.style.background = category.color;
 
-  entry.titleInput.value = category.name;
+  // Evita sobrescribir mientras el usuario escribe y sólo actualiza si cambia
+  const isTitleFocused = document.activeElement === entry.titleInput;
+  if (!isTitleFocused && entry.titleInput.value !== category.name) {
+    entry.titleInput.value = category.name;
+  }
 
   entry.titleInput.dataset.categoryId = category.id;
 
-  entry.notesInput.value = category.notes ?? "";
+  const incomingNotes = category.notes ?? "";
+  const isNotesFocused = document.activeElement === entry.notesInput;
+  if (!isNotesFocused && entry.notesInput.value !== incomingNotes) {
+    entry.notesInput.value = incomingNotes;
+  }
 
   entry.notesInput.dataset.categoryId = category.id;
 
@@ -672,7 +680,12 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
 
   entry.element.dataset.columnTheme = columnKey;
 
-  entry.titleInput.value = task.title ?? "";
+  // No clobber: respeta lo que el usuario está escribiendo
+  const isTaskTitleFocused = document.activeElement === entry.titleInput;
+  const incomingTitle = task.title ?? "";
+  if (!isTaskTitleFocused && entry.titleInput.value !== incomingTitle) {
+    entry.titleInput.value = incomingTitle;
+  }
 
   entry.titleInput.setAttribute("aria-label", `Editar tarea: ${task.title}`);
 

@@ -10,7 +10,7 @@ import {
   subscribeToUserState,
   saveUserState,
 } from "./firebaseService.js";
-const SAVE_DEBOUNCE_MS = 200;
+const SAVE_DEBOUNCE_MS = 700;
 
 let currentUser = null;
 let unsubscribeAuth = null;
