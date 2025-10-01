@@ -290,6 +290,10 @@ body {
 .task__meta {
   background: rgba(226, 232, 240, 0.65);
   color: #1e293b;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .task[data-column-theme="pending"] {
@@ -340,6 +344,21 @@ body {
 .task__details:hover {
   border-color: rgba(16, 185, 129, 0.4);
   color: #047857;
+}
+
+/* Estado minimizado: solo mostrar el chip y comprimir el card */
+.task[data-minimized="true"] {
+  padding: 0.35rem 0.5rem;
+  gap: 0;
+}
+.task[data-minimized="true"] .task__title,
+.task[data-minimized="true"] .task__details {
+  display: none;
+}
+.task[data-minimized="true"] .task__meta {
+  display: block;
+  width: 100%;
+  margin: 0;
 }
 
 .toast {

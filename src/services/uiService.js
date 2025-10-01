@@ -672,6 +672,17 @@ function ensureTaskEntry(categoryId, columnKey, task) {
 
   registry.taskMap.set(key, entry);
 
+  // Permite minimizar/expandir una tarea alternando el contenido del chip
+  meta.addEventListener("click", () => {
+    const isMinimized = entry.element.dataset.minimized === "true";
+    const nextState = !isMinimized;
+    entry.element.dataset.minimized = String(nextState);
+    refreshTaskMeta(entry);
+    // Oculta o muestra el área de título y el botón de notas
+    entry.titleInput.classList.toggle("hidden", nextState);
+    entry.detailsButton.classList.toggle("hidden", nextState);
+  });
+
   return entry;
 }
 
@@ -690,14 +701,18 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
   entry.titleInput.setAttribute("aria-label", `Editar tarea: ${task.title}`);
 
   const createdAt = task.createdAt;
+  entry.element.dataset.createdAt = String(createdAt ?? "");
 
-  // Mostrar solo la fecha de creación (sin hora)
-  entry.meta.textContent = formatDate(createdAt);
+  // Actualiza el chip con fecha o título según estado
+  refreshTaskMeta(entry);
 
-  // Tooltip enfocado a la fecha de creación
-  entry.meta.title = `Creada: ${formatDateTime(createdAt)}`;
-
-  entry.detailsButton.classList.remove("hidden");
+  // Oculta el título y el botón si está minimizada
+  const minimized = entry.element.dataset.minimized === "true";
+  entry.titleInput.classList.toggle("hidden", minimized);
+  entry.detailsButton.classList.toggle("hidden", minimized);
+  if (!minimized) {
+    entry.detailsButton.classList.remove("hidden");
+  }
 
   // Lógica para colorear el botón de notas si la tarea tiene contenido
   const hasDetails =
@@ -823,6 +838,19 @@ function getColumnAccentColor(columnKey) {
 
     default:
       return "#64748b";
+  }
+}
+
+function refreshTaskMeta(entry) {
+  const minimized = entry.element.dataset.minimized === "true";
+  if (minimized) {
+    const title = (entry.titleInput.value ?? "").replace(/\s+/g, " ").trim();
+    entry.meta.textContent = title;
+    entry.meta.title = `Título: ${title}`;
+  } else {
+    const createdAt = Number(entry.element.dataset.createdAt) || Date.now();
+    entry.meta.textContent = formatDate(createdAt);
+    entry.meta.title = `Creada: ${formatDateTime(createdAt)}`;
   }
 }
 
