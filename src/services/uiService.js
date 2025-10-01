@@ -4,7 +4,7 @@ import { TASK_COLUMNS } from "../constants/index.js";
 
 import { createFragmentFromTemplate } from "../utils/dom.js";
 
-import { formatRelativeTime, formatDateTime } from "../utils/date.js";
+import { formatRelativeTime, formatDateTime, formatDate } from "../utils/date.js";
 
 const registry = {
   root: null,
@@ -689,13 +689,13 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
 
   entry.titleInput.setAttribute("aria-label", `Editar tarea: ${task.title}`);
 
-  const lastUpdate = task.updatedAt ?? task.createdAt;
+  const createdAt = task.createdAt;
 
-  entry.meta.textContent = formatDateTime(lastUpdate);
+  // Mostrar solo la fecha de creación (sin hora)
+  entry.meta.textContent = formatDate(createdAt);
 
-  entry.meta.title = `Actualizado ${formatRelativeTime(
-    lastUpdate
-  )}\nCreada: ${formatDateTime(task.createdAt)}`;
+  // Tooltip enfocado a la fecha de creación
+  entry.meta.title = `Creada: ${formatDateTime(createdAt)}`;
 
   entry.detailsButton.classList.remove("hidden");
 
@@ -708,7 +708,7 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
 
   // Limpia clases de color anteriores para evitar conflictos
   button.className =
-    "task__details inline-flex h-8 w-8 items-center justify-center rounded-full border transition";
+    "task__details mx-auto mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full transition";
 
   if (hasDetails) {
     const colorClasses = getColumnColorClasses(columnKey);
@@ -716,13 +716,7 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
     button.title = "Ver/Editar notas de la tarea";
   } else {
     // Restaura clases por defecto si no hay notas
-    button.classList.add(
-      "border-slate-200",
-      "bg-white",
-      "text-slate-700",
-      "hover:border-emerald-300",
-      "hover:text-emerald-500"
-    );
+    button.classList.add("bg-white", "text-slate-600", "hover:text-emerald-500");
     button.title = "Añadir notas a la tarea";
   }
 
@@ -812,13 +806,20 @@ function toggleLoadingOverlay(isLoading) {
 function getColumnAccentColor(columnKey) {
   switch (columnKey) {
     case "inProgress":
-      return "#38bdf8";
+      // En curso -> Naranja (amber)
+      return "#f59e0b";
 
     case "priority":
-      return "#f97316";
+      // Prioritario -> Rojo
+      return "#ef4444";
 
     case "completed":
-      return "#22c55e";
+      // Terminados -> Azul (sky/blue)
+      return "#3b82f6";
+
+    case "pending":
+      // Pendientes -> Verde (emerald)
+      return "#10b981";
 
     default:
       return "#64748b";
@@ -828,18 +829,18 @@ function getColumnAccentColor(columnKey) {
 function getColumnColorClasses(columnKey) {
   switch (columnKey) {
     case "inProgress":
-      // En curso -> Naranja
-      return "border-orange-300 bg-orange-200 text-orange-800 hover:bg-orange-300";
+      // En curso -> Naranja (un poco más saturado, sin borde)
+      return "bg-amber-200 text-amber-800 hover:bg-amber-300";
     case "priority":
-      // Prioritario -> Rojo
-      return "border-red-300 bg-red-200 text-red-800 hover:bg-red-300";
+      // Prioritario -> Rojo (un poco más saturado, sin borde)
+      return "bg-red-200 text-red-800 hover:bg-red-300";
     case "completed":
-      // Terminados -> Azul
-      return "border-sky-300 bg-sky-200 text-sky-800 hover:bg-sky-300";
+      // Terminados -> Azul (un poco más saturado, sin borde)
+      return "bg-sky-200 text-sky-800 hover:bg-sky-300";
     case "pending":
     default:
-      // Pendientes -> Verde
-      return "border-emerald-300 bg-emerald-200 text-emerald-800 hover:bg-emerald-300";
+      // Pendientes -> Verde (un poco más saturado, sin borde)
+      return "bg-emerald-200 text-emerald-800 hover:bg-emerald-300";
   }
 }
 

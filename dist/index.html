@@ -12,8 +12,8 @@
     <!-- Quill Rich Text Editor -->
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-    <script type="module" crossorigin src="/assets/index-DiL_x6YO.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DbxtIt7I.css">
+    <script type="module" crossorigin src="/assets/index-D8-Y9VL_.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-EiuOrBGm.css">
   </head>
   <body class="h-full bg-slate-100 text-slate-900">
     <div id="app" class="min-h-full"></div>
@@ -53,19 +53,17 @@
 
     <template id="task-template">
       <article class="task flex flex-col gap-2 rounded-lg border border-transparent bg-white p-3 shadow-sm transition hover:shadow-md">
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex-1 space-y-2">
-            <span class="task__meta inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600"></span>
-            <textarea class="task__title w-full resize-none overflow-hidden bg-transparent pb-1 text-sm font-medium text-slate-800 outline-none" rows="1"></textarea>
-          </div>
-          <button class="task__details inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-emerald-300 hover:text-emerald-500" title="Ver detalles de la tarea">
-            <span class="sr-only">Notas</span>
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M5.5 7a1.5 1.5 0 0 1 3 0v.5h-3V7ZM9 7a3 3 0 1 0-6 0v6a3 3 0 1 0 6 0V7Z" />
-              <path d="M12 5a1 1 0 0 0-1 1v8a4 4 0 0 0 8 0V6a1 1 0 1 0-2 0v8a2 2 0 1 1-4 0V6a1 1 0 0 0-1-1Z" />
-            </svg>
-          </button>
+        <div class="flex-1 space-y-2">
+          <span class="task__meta block w-[92%] mx-auto text-center rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600"></span>
+          <textarea class="task__title w-full resize-none overflow-hidden bg-transparent pb-1 text-sm font-medium text-slate-800 outline-none" rows="1"></textarea>
         </div>
+        <button class="task__details mx-auto mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-700 transition hover:text-emerald-500" title="Ver detalles de la tarea">
+          <span class="sr-only">Notas</span>
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M5.5 7a1.5 1.5 0 0 1 3 0v.5h-3V7ZM9 7a3 3 0 1 0-6 0v6a3 3 0 1 0 6 0V7Z" />
+            <path d="M12 5a1 1 0 0 0-1 1v8a4 4 0 0 0 8 0V6a1 1 0 1 0-2 0v8a2 2 0 1 1-4 0V6a1 1 0 0 0-1-1Z" />
+          </svg>
+        </button>
       </article>
     </template>
 

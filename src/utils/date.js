@@ -31,3 +31,10 @@ export function formatDateTime(timestamp) {
     timeStyle: 'short'
   }).format(date);
 }
+
+export function formatDate(timestamp) {
+  const date = new Date(timestamp ?? Date.now());
+  return new Intl.DateTimeFormat('es', {
+    dateStyle: 'medium'
+  }).format(date);
+}
