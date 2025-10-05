@@ -1,6 +1,7 @@
 {
   "scripts": {
     "dev": "vite",
+    "dev:sandbox": "vite --mode sandbox",
     "build": "vite build"
   },
   "dependencies": {

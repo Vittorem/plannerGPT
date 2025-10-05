@@ -1,0 +1,18 @@
+function getColumnColorClasses(columnKey) {
+  switch (columnKey) {
+    case "inProgress":
+      // En curso -> Naranja (un poco mÃ¡s saturado, sin borde)
+      return "bg-amber-200 text-amber-800 hover:bg-amber-300";
+    case "priority":
+      // Prioritario -> Rojo (un poco mÃ¡s saturado, sin borde)
+      return "bg-red-200 text-red-800 hover:bg-red-300";
+    case "completed":
+      // Terminados -> Azul (un poco mÃ¡s saturado, sin borde)
+      return "bg-sky-200 text-sky-800 hover:bg-sky-300";
+    case "pending":
+    default:
+      // Pendientes -> Verde (un poco mÃ¡s saturado, sin borde)
+      return "bg-emerald-200 text-emerald-800 hover:bg-emerald-300";
+  }
+}
+

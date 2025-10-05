@@ -4,7 +4,7 @@ import { uiService } from './services/uiService.js';
 import { eventController } from './services/eventController.js';
 
 async function bootstrap() {
-  syncService.init();
+  await syncService.init();
   uiService.init();
   eventController.init();
 }
