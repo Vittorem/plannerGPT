@@ -5,7 +5,7 @@ import { stateManager } from "./state.js";
 import { uiService } from "./uiService.js";
 import { syncService } from "./syncService.js";
 import { notificationService } from "./notificationService.js";
-import { TASK_COLUMNS } from "../constants/index.js";
+import { TASK_COLUMNS, ON_HOLD_KEY } from "../constants/index.js";
 import { exportPlannerState, importPlannerState } from "./pdfService.js";
 
 const notesDebounce = new Map();
@@ -92,6 +92,15 @@ function handleClick(event) {
       case "open-trash":
         openTrashModal();
         break;
+      case "onhold-task": {
+        const { categoryId, taskId } = actionNode.dataset;
+        if (!categoryId || !taskId) break;
+        dataService.moveTask(categoryId, taskId, 'pending', 0);
+        notificationService.show('Tarea regresada a pendientes.', {
+          type: 'success',
+        });
+        break;
+      }
       default:
         break;
     }
@@ -172,6 +181,16 @@ function handleKeydown(event) {
     notificationService.show("Categoría actualizada.", { type: "success" });
   }
 
+  if (role === "onhold-task" && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    const { categoryId, taskId } = event.target.dataset;
+    if (!categoryId || !taskId) return;
+    dataService.moveTask(categoryId, taskId, 'pending', 0);
+    notificationService.show('Tarea regresada a pendientes.', {
+      type: 'success',
+    });
+  }
+
   if (role === "task-title" && event.key === "Enter") {
     event.preventDefault();
     event.target.blur();
@@ -245,6 +264,17 @@ function openTaskDetails(categoryId, taskId) {
       break;
     }
   }
+
+  if (!locatedTask) {
+    const onHoldMatch = category.tasks?.[ON_HOLD_KEY]?.find(
+      (item) => item.id === taskId
+    );
+    if (onHoldMatch) {
+      locatedTask = onHoldMatch;
+      locatedColumn = ON_HOLD_KEY;
+    }
+  }
+
   if (!locatedTask) return;
 
   buildTaskModal({
@@ -465,7 +495,9 @@ function handleTaskSort(event, categoryId, columnKey) {
 
   if (!taskId) return;
 
-  if (originColumn === targetColumn) {
+  const isTargetOnHold = targetColumn === ON_HOLD_KEY;
+
+  if (originColumn === targetColumn && !isTargetOnHold) {
     const ids = Array.from(event.to.children).map(
       (node) => node.dataset.taskId
     );

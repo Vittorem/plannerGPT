@@ -1,4 +1,4 @@
-import { TASK_COLUMNS } from "../constants/index.js";
+import { TASK_COLUMNS, ON_HOLD_KEY, ON_HOLD_LABEL } from "../constants/index.js";
 
 const BACKUP_PREFIX = "__PLANNER_BACKUP__::";
 const BACKUP_SUFFIX = "::END__";
@@ -112,6 +112,30 @@ export async function exportPlannerState({ state, user }) {
         });
       }
     });
+
+    const onHoldTasks = Array.isArray(category.tasks?.[ON_HOLD_KEY])
+      ? category.tasks[ON_HOLD_KEY]
+      : [];
+    doc.setFont("helvetica", "bold");
+    doc.text(`${ON_HOLD_LABEL} (${onHoldTasks.length})`, margin, cursorY);
+    cursorY += lineHeight * 0.9;
+    doc.setFont("helvetica", "normal");
+    if (onHoldTasks.length === 0) {
+      doc.text("- --", margin + 16, cursorY);
+      cursorY += lineHeight;
+    } else {
+      onHoldTasks.forEach((task) => {
+        cursorY += writeText(`\u2022 ${task.title}`, margin + 16, cursorY);
+        if (task.details) {
+          cursorY += writeText(
+            `   ${stripHtml(task.details)}`,
+            margin + 24,
+            cursorY
+          );
+        }
+        cursorY += lineHeight * 0.4;
+      });
+    }
 
     cursorY += lineHeight * 0.6;
   });

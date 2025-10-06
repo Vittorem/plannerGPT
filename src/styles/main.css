@@ -410,3 +410,58 @@ body {
   color: #0f172a;
 }
 
+.on-hold-section {
+  border-style: solid;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.on-hold-section--empty {
+  border-style: dashed;
+  background-color: rgba(241, 245, 249, 0.4);
+}
+
+.on-hold-list {
+  min-height: 64px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.on-hold-list--empty {
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  display: grid;
+  place-items: center;
+  background-color: rgba(248, 250, 252, 0.6);
+}
+
+.on-hold-list--empty > * {
+  display: none;
+}
+
+.on-hold-list--empty::after {
+  content: 'Sin tareas en espera';
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: rgba(100, 116, 139, 0.7);
+}
+
+.on-hold-task {
+  cursor: pointer;
+}
+
+.on-hold-task__date {
+  letter-spacing: 0.3em;
+}
+
+.on-hold-task__title {
+  color: rgba(71, 85, 105, 0.95);
+  font-weight: 500;
+}
+
+.on-hold-task__notes--active {
+  border-color: rgba(37, 99, 235, 0.4);
+  background-color: rgba(59, 130, 246, 0.12);
+  color: rgba(30, 64, 175, 1);
+}
+

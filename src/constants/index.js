@@ -15,3 +15,6 @@ export const TASK_COLUMNS = [
   { key: 'priority', label: 'Prioritario', color: 'status-priority' },
   { key: 'completed', label: 'Terminados', color: 'status-done' }
 ];
+
+export const ON_HOLD_KEY = 'onHold';
+export const ON_HOLD_LABEL = 'On Hold';

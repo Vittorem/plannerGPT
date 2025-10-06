@@ -1,10 +1,14 @@
 import { stateManager } from "./state.js";
 import { renderLoginView } from "../components/loginView.js";
-import { TASK_COLUMNS } from "../constants/index.js";
+import { TASK_COLUMNS, ON_HOLD_KEY, ON_HOLD_LABEL } from "../constants/index.js";
 
 import { createFragmentFromTemplate } from "../utils/dom.js";
 
 import { formatRelativeTime, formatDateTime, formatDate } from "../utils/date.js";
+
+const ON_HOLD_MONTH_LABELS = [
+  "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC",
+];
 
 const registry = {
   root: null,
@@ -28,6 +32,8 @@ const registry = {
   categoryMap: new Map(),
 
   taskMap: new Map(),
+
+  onHoldTaskMap: new Map(),
 };
 
 export const uiService = {
@@ -64,9 +70,12 @@ export const uiService = {
   },
 
   getTasksListElement(categoryId, columnKey) {
-    return (
-      registry.categoryMap.get(categoryId)?.columns.get(columnKey)?.list ?? null
-    );
+    const entry = registry.categoryMap.get(categoryId);
+    if (!entry) return null;
+    if (columnKey === ON_HOLD_KEY) {
+      return entry.onHold?.list ?? null;
+    }
+    return entry.columns.get(columnKey)?.list ?? null;
   },
 
   getModalRoot() {
@@ -464,6 +473,37 @@ function ensureCategoryEntry(category) {
     });
   });
 
+  const onHoldSection = document.createElement("div");
+  onHoldSection.className =
+    "on-hold-section mt-2 flex flex-col gap-3 rounded-xl border border-slate-200/60 bg-slate-50/60 p-4";
+  onHoldSection.dataset.role = "onhold-container";
+  onHoldSection.dataset.categoryId = category.id;
+
+  const onHoldHeader = document.createElement("div");
+  onHoldHeader.className = "flex items-center justify-between text-sm font-medium text-slate-500";
+
+  const onHoldTitle = document.createElement("span");
+  onHoldTitle.className = "uppercase tracking-[0.2em]";
+  onHoldTitle.textContent = ON_HOLD_LABEL;
+
+  const onHoldCount = document.createElement("span");
+  onHoldCount.className =
+    "inline-flex min-w-[2rem] items-center justify-center rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-semibold text-slate-600";
+  onHoldCount.textContent = "0";
+
+  onHoldHeader.append(onHoldTitle, onHoldCount);
+
+  const onHoldList = document.createElement("div");
+  onHoldList.className = "on-hold-list flex flex-col gap-2";
+  onHoldList.dataset.role = "tasks-list";
+  onHoldList.dataset.variant = "onHold";
+  onHoldList.dataset.columnKey = ON_HOLD_KEY;
+  onHoldList.dataset.categoryId = category.id;
+
+  onHoldSection.append(onHoldHeader, onHoldList);
+
+  body.insertBefore(onHoldSection, notesInput);
+
   titleInput.dataset.role = "category-title";
 
   collapseButton.dataset.role = "category-collapse";
@@ -514,6 +554,13 @@ function ensureCategoryEntry(category) {
     addTaskButton,
 
     columns,
+
+    onHold: {
+      wrapper: onHoldSection,
+      header: onHoldHeader,
+      countBadge: onHoldCount,
+      list: onHoldList,
+    },
   };
 
   registry.categoryMap.set(category.id, entry);
@@ -577,6 +624,15 @@ function updateCategoryEntry(entry, category, autoFocus = false) {
     renderTasksForColumn(category.id, column.key, tasks, columnEntry.list);
   });
 
+  const onHoldTasks = Array.isArray(category.tasks?.[ON_HOLD_KEY])
+    ? category.tasks[ON_HOLD_KEY]
+    : [];
+
+  if (entry.onHold) {
+    entry.onHold.countBadge.textContent = String(onHoldTasks.length);
+    renderOnHoldTasks(category.id, onHoldTasks, entry.onHold);
+  }
+
   if (autoFocus) {
     entry.titleInput.focus();
 
@@ -631,6 +687,147 @@ function renderTasksForColumn(categoryId, columnKey, tasks, listElement) {
   } else {
     listElement.classList.remove("tasks-list--empty");
   }
+}
+
+function formatOnHoldTimestamp(timestamp) {
+  if (!timestamp) return "";
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = ON_HOLD_MONTH_LABELS[date.getMonth()] ?? "";
+  const year = date.getFullYear();
+  return month ? `${day}/${month}/${year}` : `${day}/${year}`;
+}
+
+function renderOnHoldTasks(categoryId, tasks, onHoldEntry) {
+  if (!onHoldEntry) return;
+
+  const { list, wrapper } = onHoldEntry;
+  const seenIds = new Set();
+
+  tasks.forEach((task, index) => {
+    const taskEntry = ensureOnHoldTaskEntry(categoryId, task);
+    seenIds.add(task.id);
+
+    if (list.children[index] !== taskEntry.element) {
+      list.insertBefore(taskEntry.element, list.children[index] ?? null);
+    }
+
+    updateOnHoldTaskEntry(taskEntry, task, categoryId);
+  });
+
+  Array.from(list.children).forEach((child) => {
+    const { taskId } = child.dataset;
+    if (!taskId) {
+      list.removeChild(child);
+      return;
+    }
+
+    const key = getTaskKey(categoryId, taskId);
+    const trackedEntry = registry.onHoldTaskMap.get(key);
+    const isTrackedNode = trackedEntry?.element === child;
+    const isOnHoldNode = child.classList.contains("on-hold-task");
+
+    if (!seenIds.has(taskId)) {
+      if (isTrackedNode) {
+        registry.onHoldTaskMap.delete(key);
+      }
+      list.removeChild(child);
+      return;
+    }
+
+    if (!isOnHoldNode || !isTrackedNode) {
+      list.removeChild(child);
+    }
+  });
+
+  const isEmpty = list.children.length === 0;
+  list.classList.toggle("on-hold-list--empty", isEmpty);
+  wrapper.classList.toggle("on-hold-section--empty", isEmpty);
+}
+
+function ensureOnHoldTaskEntry(categoryId, task) {
+  const key = getTaskKey(categoryId, task.id);
+  let entry = registry.onHoldTaskMap.get(key);
+  if (entry) return entry;
+
+  const element = document.createElement("div");
+  element.className =
+    "on-hold-task group flex items-center justify-between gap-3 rounded-lg border border-slate-300/40 bg-white/50 px-3 py-2 text-sm text-slate-600 transition hover:border-slate-400 hover:bg-white";
+  element.dataset.role = "onhold-task";
+  element.dataset.taskId = task.id;
+  element.dataset.categoryId = categoryId;
+  element.dataset.columnKey = ON_HOLD_KEY;
+  element.tabIndex = 0;
+  element.setAttribute("role", "button");
+
+  const info = document.createElement("div");
+  info.className = "flex flex-1 flex-col gap-1";
+  element.appendChild(info);
+
+  const dateLabel = document.createElement("span");
+  dateLabel.className = "on-hold-task__date text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400/80";
+  info.appendChild(dateLabel);
+
+  const title = document.createElement("span");
+  title.className = "on-hold-task__title truncate text-slate-600";
+  info.appendChild(title);
+
+  const detailsButton = document.createElement("button");
+  detailsButton.type = "button";
+  detailsButton.className =
+    "on-hold-task__notes inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-300/60 bg-slate-200/70 text-slate-500 transition hover:border-slate-400 hover:text-slate-700";
+  detailsButton.dataset.role = "task-details";
+  detailsButton.dataset.taskId = task.id;
+  detailsButton.dataset.categoryId = categoryId;
+  detailsButton.setAttribute("aria-label", "Ver notas de la tarea");
+  detailsButton.innerHTML =
+    '<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">' +
+    '<path d="M5.5 7a1.5 1.5 0 0 1 3 0v.5h-3V7ZM9 7a3 3 0 1 0-6 0v6a3 3 0 1 0 6 0V7Z" />' +
+    '<path d="M12 5a1 1 0 0 0-1 1v8a4 4 0 0 0 8 0V6a1 1 0 1 0-2 0v8a2 2 0 1 1-4 0V6a1 1 0 0 0-1-1Z" />' +
+    '</svg>';
+  detailsButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+  element.appendChild(detailsButton);
+
+  entry = { element, title, detailsButton, dateLabel };
+  registry.onHoldTaskMap.set(key, entry);
+  return entry;
+}
+
+function updateOnHoldTaskEntry(entry, task, categoryId) {
+  entry.element.dataset.taskId = task.id;
+  entry.element.dataset.categoryId = categoryId;
+
+  const incomingTitle = (task.title ?? "").trim();
+  entry.title.textContent = incomingTitle;
+  entry.title.title = incomingTitle || "Tarea sin titulo";
+  entry.element.setAttribute("aria-label",
+    incomingTitle
+      ? `Regresar "${incomingTitle}" a pendientes`
+      : "Regresar tarea a pendientes"
+  );
+
+  const onHoldEnteredAt = Number(task.onHoldEnteredAt) || null;
+  if (onHoldEnteredAt) {
+    entry.dateLabel.textContent = formatOnHoldTimestamp(onHoldEnteredAt);
+    entry.dateLabel.classList.remove("hidden");
+  } else {
+    entry.dateLabel.textContent = "";
+    entry.dateLabel.classList.add("hidden");
+  }
+
+  entry.detailsButton.dataset.taskId = task.id;
+  entry.detailsButton.dataset.categoryId = categoryId;
+
+  const hasDetails = Boolean(
+    task.details &&
+      task.details.trim() !== "" &&
+      task.details.trim() !== "<p><br></p>"
+  );
+
+  entry.detailsButton.classList.toggle("on-hold-task__notes--active", hasDetails);
 }
 
 function ensureTaskEntry(categoryId, columnKey, task) {
@@ -754,6 +951,12 @@ function removeCategoryEntry(categoryId) {
     .filter((key) => key.startsWith(`${categoryId}:`))
 
     .forEach((taskKey) => registry.taskMap.delete(taskKey));
+
+  Array.from(registry.onHoldTaskMap.keys())
+
+    .filter((key) => key.startsWith(`${categoryId}:`))
+
+    .forEach((taskKey) => registry.onHoldTaskMap.delete(taskKey));
 }
 
 function updateEmptyState(isEmpty) {

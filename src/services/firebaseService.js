@@ -1,10 +1,11 @@
 import { firebaseConfig } from '../config/firebaseConfig.js';
-import { TASK_COLUMNS } from '../constants/index.js';
+import { TASK_COLUMNS, ON_HOLD_KEY } from '../constants/index.js';
 
 const FIREBASE_VERSION = '10.12.2';
 const COLLECTION_NAME = 'users';
 const SCHEMA_VERSION = 1;
 const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
+const TASK_BUCKET_KEYS = [...COLUMN_KEYS, ON_HOLD_KEY];
 
 let firebaseCore = null;
 
@@ -92,12 +93,15 @@ function normalizeTask(rawTask) {
     return null;
   }
   const id = typeof rawTask.id === 'string' ? rawTask.id : uuid();
+  const onHoldEnteredAt =
+    typeof rawTask.onHoldEnteredAt === 'number' ? rawTask.onHoldEnteredAt : null;
   return {
     id,
     title: typeof rawTask.title === 'string' ? rawTask.title : 'Nueva tarea',
     details: typeof rawTask.details === 'string' ? rawTask.details : '',
     createdAt: typeof rawTask.createdAt === 'number' ? rawTask.createdAt : Date.now(),
-    updatedAt: typeof rawTask.updatedAt === 'number' ? rawTask.updatedAt : Date.now()
+    updatedAt: typeof rawTask.updatedAt === 'number' ? rawTask.updatedAt : Date.now(),
+    ...(onHoldEnteredAt !== null ? { onHoldEnteredAt } : {})
   };
 }
 
@@ -105,7 +109,7 @@ function normalizeCategory(rawCategory, index) {
   if (!rawCategory) {
     return null;
   }
-  const tasks = COLUMN_KEYS.reduce((acc, key) => {
+  const tasks = TASK_BUCKET_KEYS.reduce((acc, key) => {
     const items = Array.isArray(rawCategory.tasks?.[key]) ? rawCategory.tasks[key] : [];
     acc[key] = items
       .map((task) => normalizeTask(task))

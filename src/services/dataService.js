@@ -1,7 +1,8 @@
 import { stateManager } from './state.js';
-import { CATEGORY_COLORS, TASK_COLUMNS } from '../constants/index.js';
+import { CATEGORY_COLORS, TASK_COLUMNS, ON_HOLD_KEY } from '../constants/index.js';
 
 const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
+const TASK_BUCKET_KEYS = [...COLUMN_KEYS, ON_HOLD_KEY];
 const DEFAULT_TASK_TITLE = 'Nueva tarea';
 const DEFAULT_CATEGORY_NAME = 'Nueva categoría';
 
@@ -12,10 +13,21 @@ function uuid() {
 }
 
 function createEmptyColumns() {
-  return COLUMN_KEYS.reduce((acc, key) => {
+  return TASK_BUCKET_KEYS.reduce((acc, key) => {
     acc[key] = [];
     return acc;
   }, {});
+}
+
+function ensureTaskBuckets(category) {
+  if (!category.tasks || typeof category.tasks !== 'object') {
+    category.tasks = {};
+  }
+  TASK_BUCKET_KEYS.forEach((key) => {
+    if (!Array.isArray(category.tasks[key])) {
+      category.tasks[key] = [];
+    }
+  });
 }
 
 function getCategoryTuple(draft, categoryId) {
@@ -23,7 +35,9 @@ function getCategoryTuple(draft, categoryId) {
   if (index === -1) {
     throw new Error('Categoría no encontrada');
   }
-  return [draft.categories[index], index];
+  const category = draft.categories[index];
+  ensureTaskBuckets(category);
+  return [category, index];
 }
 
 function ensureColumnKey(columnKey) {
@@ -32,8 +46,14 @@ function ensureColumnKey(columnKey) {
   }
 }
 
+function ensureBucketKey(bucketKey) {
+  if (!TASK_BUCKET_KEYS.includes(bucketKey)) {
+    throw new Error(`Contenedor ${bucketKey} invalido`);
+  }
+}
+
 function findTaskLocation(category, taskId) {
-  for (const columnKey of COLUMN_KEYS) {
+  for (const columnKey of TASK_BUCKET_KEYS) {
     const tasks = category.tasks[columnKey];
     const index = tasks.findIndex((task) => task.id === taskId);
     if (index !== -1) {
@@ -146,7 +166,7 @@ export const dataService = {
 
       payload.removed = {
         id: removed.id,
-        taskCount: COLUMN_KEYS.reduce((total, key) => total + removed.tasks[key].length, 0)
+        taskCount: TASK_BUCKET_KEYS.reduce((total, key) => total + removed.tasks[key].length, 0)
       };
     });
   },
@@ -191,7 +211,7 @@ export const dataService = {
     });
   },
   moveTask(categoryId, taskId, targetColumnKey, targetIndex) {
-    ensureColumnKey(targetColumnKey);
+    ensureBucketKey(targetColumnKey);
     const payload = { categoryId, taskId, targetColumnKey, targetIndex };
 
     stateManager.commit('task:move', payload, (draft) => {
@@ -201,6 +221,13 @@ export const dataService = {
       category.tasks[currentColumnKey].splice(index, 1);
       const destination = category.tasks[targetColumnKey];
       const safeIndex = Math.max(0, Math.min(destination.length, targetIndex));
+
+      if (targetColumnKey === ON_HOLD_KEY && currentColumnKey !== ON_HOLD_KEY) {
+        task.onHoldEnteredAt = Date.now();
+      } else if (currentColumnKey === ON_HOLD_KEY && targetColumnKey !== ON_HOLD_KEY) {
+        delete task.onHoldEnteredAt;
+      }
+
       destination.splice(safeIndex, 0, task);
       task.updatedAt = Date.now();
 
@@ -267,6 +294,7 @@ export const dataService = {
         ...entry.task,
         updatedAt: Date.now()
       };
+      delete task.onHoldEnteredAt;
       category.tasks.completed.unshift(task);
       payload.categoryId = category.id;
       payload.taskId = task.id;
