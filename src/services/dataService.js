@@ -181,7 +181,8 @@ export const dataService = {
         title: sanitizeText(title, DEFAULT_TASK_TITLE) || DEFAULT_TASK_TITLE,
         details: '',
         createdAt: Date.now(),
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        isTesting: false
       };
       category.tasks.pending.unshift(createdTask);
       payload.task = { id: createdTask.id, columnKey: 'pending' };
@@ -207,6 +208,26 @@ export const dataService = {
       const [category] = getCategoryTuple(draft, categoryId);
       const { task } = findTaskLocation(category, taskId);
       task.details = sanitizeText(details);
+      task.updatedAt = Date.now();
+    });
+  },
+  setTaskTestingState(categoryId, taskId, isTesting) {
+    const payload = {
+      categoryId,
+      taskId,
+      isTesting: Boolean(isTesting),
+    };
+
+    stateManager.commit('task:update:testing', payload, (draft) => {
+      const [category] = getCategoryTuple(draft, categoryId);
+      const { task } = findTaskLocation(category, taskId);
+
+      if (payload.isTesting) {
+        task.isTesting = true;
+      } else {
+        delete task.isTesting;
+      }
+
       task.updatedAt = Date.now();
     });
   },

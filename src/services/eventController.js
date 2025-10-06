@@ -10,6 +10,20 @@ import { exportPlannerState, importPlannerState } from "./pdfService.js";
 
 const notesDebounce = new Map();
 const NOTES_DEBOUNCE_MS = 600;
+const ON_HOLD_MONTH_LABELS = [
+  "ENE",
+  "FEB",
+  "MAR",
+  "ABR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AGO",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DIC",
+];
 
 const sortableState = {
   categories: null,
@@ -43,7 +57,10 @@ export const eventController = {
 
 function handleClick(event) {
   const actionNode = event.target.closest("[data-role]");
-  if (!actionNode) return;
+  if (!actionNode) {
+    closeAllTaskActionMenus();
+    return;
+  }
   const { role } = actionNode.dataset;
 
   try {
@@ -80,6 +97,51 @@ function handleClick(event) {
       case "task-actions-menu":
         toggleTaskActionsMenu(actionNode);
         break;
+      case "task-action-set-testing": {
+        const { categoryId, taskId } = actionNode.dataset;
+        if (!categoryId || !taskId) {
+          closeAllTaskActionMenus();
+          break;
+        }
+
+        const state = stateManager.getState();
+        const category = state.categories?.find(
+          (item) => item.id === categoryId
+        );
+
+        let targetTask = null;
+        if (category?.tasks && typeof category.tasks === "object") {
+          for (const bucketKey of Object.keys(category.tasks)) {
+            const bucket = category.tasks[bucketKey];
+            if (!Array.isArray(bucket)) continue;
+            const found = bucket.find((task) => task.id === taskId);
+            if (found) {
+              targetTask = found;
+              break;
+            }
+          }
+        }
+
+        if (!targetTask) {
+          closeAllTaskActionMenus();
+          break;
+        }
+
+        if (targetTask.isTesting) {
+          notificationService.show("La tarea ya está marcada como testing.", {
+            type: "info",
+          });
+          closeAllTaskActionMenus();
+          break;
+        }
+
+        dataService.setTaskTestingState(categoryId, taskId, true);
+        notificationService.show("Tarea marcada como testing.", {
+          type: "success",
+        });
+        closeAllTaskActionMenus();
+        break;
+      }
       case "task-details":
         openTaskDetails(
           actionNode.dataset.categoryId,
@@ -92,9 +154,22 @@ function handleClick(event) {
       case "open-trash":
         openTrashModal();
         break;
+      case "onhold-open": {
+        const { categoryId } = actionNode.dataset;
+        if (!categoryId) break;
+        openOnHoldModal(categoryId);
+        break;
+      }
       case "onhold-task": {
         const { categoryId, taskId } = actionNode.dataset;
         if (!categoryId || !taskId) break;
+
+        const modalList = actionNode.closest('[data-role="onhold-modal-list"]');
+        if (modalList) {
+          actionNode.remove();
+          ensureOnHoldModalEmptyState(modalList);
+        }
+
         dataService.moveTask(categoryId, taskId, 'pending', 0);
         notificationService.show('Tarea regresada a pendientes.', {
           type: 'success',
@@ -103,6 +178,13 @@ function handleClick(event) {
       }
       default:
         break;
+    }
+
+    if (role !== "task-actions-menu") {
+      const insideActions = actionNode.closest(".task__actions");
+      if (!insideActions) {
+        closeAllTaskActionMenus();
+      }
     }
   } catch (error) {
     console.error("Error gestionando acción", role, error);
@@ -620,6 +702,139 @@ function buildTaskModal({ category, task, columnKey, onSave, onSendToTrash }) {
   sendTrashButton.addEventListener("click", () => onSendToTrash?.());
 }
 
+function openOnHoldModal(categoryId) {
+  const state = stateManager.getState();
+  const category = state.categories?.find((item) => item.id === categoryId);
+  if (!category) return;
+
+  const tasks = Array.isArray(category.tasks?.[ON_HOLD_KEY])
+    ? category.tasks[ON_HOLD_KEY]
+    : [];
+
+  const modal = buildOnHoldModal({ category, tasks });
+  uiService.openModal(modal);
+}
+
+function buildOnHoldModal({ category, tasks }) {
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = `
+    <div class="modal__header flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-500">${category.name}</p>
+        <h2 class="mt-1 text-lg font-semibold text-slate-900">Tareas en espera (${tasks.length})</h2>
+      </div>
+      <button data-role="modal-close" class="rounded-full border border-slate-700/60 p-2 text-slate-400 transition hover:text-slate-100">&times;</button>
+    </div>
+    <div class="modal__body">
+      <div data-role="onhold-modal-list" class="flex flex-col gap-3"></div>
+    </div>
+    <div class="modal__footer flex justify-end">
+      <button data-role="modal-cancel" class="rounded-full border border-slate-700/60 px-4 py-2 text-sm font-medium text-slate-400 transition hover:border-slate-500 hover:text-slate-200">Cerrar</button>
+    </div>
+  `;
+
+  const closeButton = wrapper.querySelector('[data-role="modal-close"]');
+  closeButton?.addEventListener("click", () => uiService.closeTopModal());
+
+  const cancelButton = wrapper.querySelector('[data-role="modal-cancel"]');
+  cancelButton?.addEventListener("click", () => uiService.closeTopModal());
+
+  const list = wrapper.querySelector('[data-role="onhold-modal-list"]');
+
+  tasks.forEach((task) => {
+    list.appendChild(createOnHoldModalTask(category.id, task));
+  });
+
+  ensureOnHoldModalEmptyState(list);
+
+  return wrapper;
+}
+
+function createOnHoldModalTask(categoryId, task) {
+  const element = document.createElement("div");
+  element.className =
+    "on-hold-task group flex items-center justify-between gap-3 rounded-lg border border-slate-300/40 bg-white/50 px-3 py-2 text-sm text-slate-600 transition hover:border-slate-400 hover:bg-white";
+  element.dataset.role = "onhold-task";
+  element.dataset.taskId = task.id;
+  element.dataset.categoryId = categoryId;
+  element.dataset.columnKey = ON_HOLD_KEY;
+  element.tabIndex = 0;
+  element.setAttribute("role", "button");
+
+  const info = document.createElement("div");
+  info.className = "flex flex-1 flex-col gap-1";
+  element.appendChild(info);
+
+  const dateLabel = document.createElement("span");
+  dateLabel.className =
+    "on-hold-task__date text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400/80";
+  dateLabel.textContent = formatOnHoldDateLabel(task.onHoldEnteredAt);
+  info.appendChild(dateLabel);
+
+  const title = document.createElement("span");
+  title.className = "on-hold-task__title truncate text-slate-600";
+  const incomingTitle = (task.title ?? "").trim();
+  title.textContent = incomingTitle;
+  title.title = incomingTitle || "Tarea sin titulo";
+  info.appendChild(title);
+
+  const detailsButton = document.createElement("button");
+  detailsButton.type = "button";
+  detailsButton.className =
+    "on-hold-task__notes inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-300/60 bg-slate-200/70 text-slate-500 transition hover:border-slate-400 hover:text-slate-700";
+  detailsButton.dataset.role = "task-details";
+  detailsButton.dataset.taskId = task.id;
+  detailsButton.dataset.categoryId = categoryId;
+  detailsButton.setAttribute("aria-label", "Ver notas de la tarea");
+  detailsButton.innerHTML =
+    '<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">' +
+    '<path d="M5.5 7a1.5 1.5 0 0 1 3 0v.5h-3V7ZM9 7a3 3 0 1 0-6 0v6a3 3 0 1 0 6 0V7Z" />' +
+    '<path d="M12 5a1 1 0 0 0-1 1v8a4 4 0 0 0 8 0V6a1 1 0 1 0-2 0v8a2 2 0 1 1-4 0V6a1 1 0 0 0-1-1Z" />' +
+    "</svg>";
+  const hasDetails =
+    task.details &&
+    task.details.trim() !== "" &&
+    task.details.trim() !== "<p><br></p>";
+  detailsButton.classList.toggle("on-hold-task__notes--active", Boolean(hasDetails));
+  detailsButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+  element.appendChild(detailsButton);
+
+  return element;
+}
+
+function ensureOnHoldModalEmptyState(list) {
+  if (!list) return;
+  const hasTasks = list.querySelector('[data-role="onhold-task"]');
+  let emptyState = list.querySelector('[data-role="onhold-empty"]');
+
+  if (hasTasks) {
+    emptyState?.remove();
+    return;
+  }
+
+  if (!emptyState) {
+    emptyState = document.createElement("p");
+    emptyState.dataset.role = "onhold-empty";
+    emptyState.className =
+      "rounded-lg border border-dashed border-slate-700/60 bg-slate-900/40 px-4 py-6 text-center text-sm text-slate-400";
+    emptyState.textContent = "No hay tareas en espera.";
+  }
+
+  list.appendChild(emptyState);
+}
+
+function formatOnHoldDateLabel(timestamp) {
+  if (!timestamp) return "";
+  const date = new Date(Number(timestamp));
+  if (Number.isNaN(date.getTime())) return "";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = ON_HOLD_MONTH_LABELS[date.getMonth()] ?? "";
+  const year = date.getFullYear();
+  return month ? `${day}/${month}/${year}` : `${day}/${year}`;
+}
+
 function buildTrashModal({ trash, onRestore, onDelete, onEmpty }) {
   const wrapper = document.createElement("div");
   const itemsMarkup = trash.length
@@ -714,3 +929,4 @@ function autoResizeTextarea(textarea) {
   // Esta función se ha movido a uiService.js para centralizarla.
   // uiService se encarga ahora de llamar a su propia versión.
 }
+

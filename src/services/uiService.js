@@ -195,6 +195,7 @@ function handleStateChange(change, currentState) {
     case "task:reorder":
     case "task:update:title":
     case "task:update:details":
+    case "task:update:testing":
       const taskCatEntry = registry.categoryMap.get(change.payload.categoryId);
       if (taskCatEntry) {
         const taskCatState = currentState.categories.find(
@@ -475,12 +476,16 @@ function ensureCategoryEntry(category) {
 
   const onHoldSection = document.createElement("div");
   onHoldSection.className =
-    "on-hold-section mt-2 flex flex-col gap-3 rounded-xl border border-slate-200/60 bg-slate-50/60 p-4";
+    "on-hold-section relative mt-2 flex flex-col gap-3 rounded-xl border border-slate-200/60 bg-slate-50/60 p-4";
   onHoldSection.dataset.role = "onhold-container";
   onHoldSection.dataset.categoryId = category.id;
 
-  const onHoldHeader = document.createElement("div");
-  onHoldHeader.className = "flex items-center justify-between text-sm font-medium text-slate-500";
+  const onHoldToggle = document.createElement("button");
+  onHoldToggle.type = "button";
+  onHoldToggle.className =
+    "on-hold-toggle relative z-10 flex w-full items-center justify-between rounded-lg border border-transparent bg-transparent px-1 py-0 text-left text-sm font-medium text-slate-500 transition hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400";
+  onHoldToggle.dataset.role = "onhold-open";
+  onHoldToggle.dataset.categoryId = category.id;
 
   const onHoldTitle = document.createElement("span");
   onHoldTitle.className = "uppercase tracking-[0.2em]";
@@ -491,16 +496,17 @@ function ensureCategoryEntry(category) {
     "inline-flex min-w-[2rem] items-center justify-center rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-semibold text-slate-600";
   onHoldCount.textContent = "0";
 
-  onHoldHeader.append(onHoldTitle, onHoldCount);
+  onHoldToggle.append(onHoldTitle, onHoldCount);
 
   const onHoldList = document.createElement("div");
-  onHoldList.className = "on-hold-list flex flex-col gap-2";
+  onHoldList.className =
+    "on-hold-list on-hold-list--collapsed flex min-h-[2.5rem] flex-col gap-2 overflow-hidden";
   onHoldList.dataset.role = "tasks-list";
   onHoldList.dataset.variant = "onHold";
   onHoldList.dataset.columnKey = ON_HOLD_KEY;
   onHoldList.dataset.categoryId = category.id;
 
-  onHoldSection.append(onHoldHeader, onHoldList);
+  onHoldSection.append(onHoldToggle, onHoldList);
 
   body.insertBefore(onHoldSection, notesInput);
 
@@ -557,7 +563,7 @@ function ensureCategoryEntry(category) {
 
     onHold: {
       wrapper: onHoldSection,
-      header: onHoldHeader,
+      toggle: onHoldToggle,
       countBadge: onHoldCount,
       list: onHoldList,
     },
@@ -630,6 +636,9 @@ function updateCategoryEntry(entry, category, autoFocus = false) {
 
   if (entry.onHold) {
     entry.onHold.countBadge.textContent = String(onHoldTasks.length);
+    if (entry.onHold.toggle) {
+      entry.onHold.toggle.dataset.categoryId = category.id;
+    }
     renderOnHoldTasks(category.id, onHoldTasks, entry.onHold);
   }
 
@@ -703,45 +712,17 @@ function renderOnHoldTasks(categoryId, tasks, onHoldEntry) {
   if (!onHoldEntry) return;
 
   const { list, wrapper } = onHoldEntry;
-  const seenIds = new Set();
 
-  tasks.forEach((task, index) => {
-    const taskEntry = ensureOnHoldTaskEntry(categoryId, task);
-    seenIds.add(task.id);
+  const prefix = `${categoryId}:`;
+  Array.from(registry.onHoldTaskMap.keys())
+    .filter((key) => key.startsWith(prefix))
+    .forEach((key) => registry.onHoldTaskMap.delete(key));
 
-    if (list.children[index] !== taskEntry.element) {
-      list.insertBefore(taskEntry.element, list.children[index] ?? null);
-    }
+  if (list.childElementCount > 0) {
+    list.innerHTML = "";
+  }
 
-    updateOnHoldTaskEntry(taskEntry, task, categoryId);
-  });
-
-  Array.from(list.children).forEach((child) => {
-    const { taskId } = child.dataset;
-    if (!taskId) {
-      list.removeChild(child);
-      return;
-    }
-
-    const key = getTaskKey(categoryId, taskId);
-    const trackedEntry = registry.onHoldTaskMap.get(key);
-    const isTrackedNode = trackedEntry?.element === child;
-    const isOnHoldNode = child.classList.contains("on-hold-task");
-
-    if (!seenIds.has(taskId)) {
-      if (isTrackedNode) {
-        registry.onHoldTaskMap.delete(key);
-      }
-      list.removeChild(child);
-      return;
-    }
-
-    if (!isOnHoldNode || !isTrackedNode) {
-      list.removeChild(child);
-    }
-  });
-
-  const isEmpty = list.children.length === 0;
+  const isEmpty = tasks.length === 0;
   list.classList.toggle("on-hold-list--empty", isEmpty);
   wrapper.classList.toggle("on-hold-section--empty", isEmpty);
 }
@@ -845,6 +826,20 @@ function ensureTaskEntry(categoryId, columnKey, task) {
 
   const detailsButton = element.querySelector(".task__details");
 
+  const actionsWrapper = element.querySelector(".task__actions");
+
+  const actionsButton = element.querySelector(
+    '[data-role="task-actions-menu"]'
+  );
+
+  const actionsMenu = element.querySelector(".task__actions-dropdown");
+
+  const testingTag = element.querySelector(".task__testing-tag");
+
+  const testingAction = element.querySelector(
+    '[data-role="task-action-set-testing"]'
+  );
+
   element.dataset.taskId = task.id;
 
   element.dataset.categoryId = categoryId;
@@ -865,7 +860,28 @@ function ensureTaskEntry(categoryId, columnKey, task) {
 
   detailsButton.dataset.categoryId = categoryId;
 
-  entry = { element, titleInput, meta, detailsButton };
+  if (actionsButton) {
+    actionsButton.dataset.taskId = task.id;
+    actionsButton.dataset.categoryId = categoryId;
+    actionsButton.setAttribute("aria-expanded", "false");
+  }
+
+  if (testingAction) {
+    testingAction.dataset.taskId = task.id;
+    testingAction.dataset.categoryId = categoryId;
+  }
+
+  entry = {
+    element,
+    titleInput,
+    meta,
+    detailsButton,
+    actionsWrapper,
+    actionsButton,
+    actionsMenu,
+    testingTag,
+    testingAction,
+  };
 
   registry.taskMap.set(key, entry);
 
@@ -888,6 +904,31 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
 
   entry.element.dataset.columnTheme = columnKey;
 
+  if (entry.actionsButton) {
+    entry.actionsButton.dataset.taskId = task.id;
+    entry.actionsButton.dataset.categoryId = categoryId;
+  }
+
+  if (entry.testingAction) {
+    entry.testingAction.dataset.taskId = task.id;
+    entry.testingAction.dataset.categoryId = categoryId;
+  }
+
+  const shouldShowActions =
+    columnKey === "inProgress" || columnKey === "priority";
+
+  if (entry.actionsWrapper) {
+    entry.actionsWrapper.classList.toggle("hidden", !shouldShowActions);
+    if (!shouldShowActions) {
+      entry.actionsButton?.setAttribute("aria-expanded", "false");
+      entry.actionsMenu?.classList.add("hidden");
+    }
+  }
+
+  if (entry.testingTag) {
+    const isTesting = task.isTesting === true;
+    entry.testingTag.classList.toggle("hidden", !isTesting);
+  }
   // No clobber: respeta lo que el usuario está escribiendo
   const isTaskTitleFocused = document.activeElement === entry.titleInput;
   const incomingTitle = task.title ?? "";
@@ -1089,3 +1130,8 @@ function autoResizeTextarea(textarea) {
   const nextHeight = Math.max(textarea.scrollHeight + verticalBorders, 32);
   textarea.style.height = `${nextHeight}px`;
 }
+
+
+
+
+

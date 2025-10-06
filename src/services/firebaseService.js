@@ -95,13 +95,15 @@ function normalizeTask(rawTask) {
   const id = typeof rawTask.id === 'string' ? rawTask.id : uuid();
   const onHoldEnteredAt =
     typeof rawTask.onHoldEnteredAt === 'number' ? rawTask.onHoldEnteredAt : null;
+  const isTesting = rawTask.isTesting === true;
   return {
     id,
     title: typeof rawTask.title === 'string' ? rawTask.title : 'Nueva tarea',
     details: typeof rawTask.details === 'string' ? rawTask.details : '',
     createdAt: typeof rawTask.createdAt === 'number' ? rawTask.createdAt : Date.now(),
     updatedAt: typeof rawTask.updatedAt === 'number' ? rawTask.updatedAt : Date.now(),
-    ...(onHoldEnteredAt !== null ? { onHoldEnteredAt } : {})
+    ...(onHoldEnteredAt !== null ? { onHoldEnteredAt } : {}),
+    ...(isTesting ? { isTesting: true } : {})
   };
 }
 
