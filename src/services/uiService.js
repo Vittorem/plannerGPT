@@ -483,17 +483,16 @@ function ensureCategoryEntry(category) {
   const onHoldToggle = document.createElement("button");
   onHoldToggle.type = "button";
   onHoldToggle.className =
-    "on-hold-toggle relative z-10 flex w-full items-center justify-between rounded-lg border border-transparent bg-transparent px-1 py-0 text-left text-sm font-medium text-slate-500 transition hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400";
+    "on-hold-toggle relative z-10 grid w-full place-items-center rounded-xl border border-transparent bg-transparent px-4 py-5 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400";
   onHoldToggle.dataset.role = "onhold-open";
   onHoldToggle.dataset.categoryId = category.id;
 
   const onHoldTitle = document.createElement("span");
-  onHoldTitle.className = "uppercase tracking-[0.2em]";
+  onHoldTitle.className = "on-hold-toggle__title";
   onHoldTitle.textContent = ON_HOLD_LABEL;
 
   const onHoldCount = document.createElement("span");
-  onHoldCount.className =
-    "inline-flex min-w-[2rem] items-center justify-center rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-semibold text-slate-600";
+  onHoldCount.className = "on-hold-toggle__count";
   onHoldCount.textContent = "0";
 
   onHoldToggle.append(onHoldTitle, onHoldCount);

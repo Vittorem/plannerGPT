@@ -420,6 +420,56 @@ body {
   background-color: rgba(241, 245, 249, 0.4);
 }
 
+.on-hold-toggle {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem 1rem;
+  border-radius: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.35em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(71, 85, 105, 0.85);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.on-hold-toggle:hover,
+.on-hold-toggle:focus-visible {
+  color: rgba(30, 64, 175, 0.95);
+  border-color: rgba(37, 99, 235, 0.35);
+  background-color: rgba(239, 246, 255, 0.9);
+  box-shadow: 0 12px 24px rgba(30, 64, 175, 0.15);
+  transform: translateY(-1px);
+}
+
+.on-hold-toggle__title {
+  text-align: center;
+}
+
+.on-hold-toggle__count {
+  margin-top: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+  color: #f8fafc;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 22px rgba(59, 130, 246, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.on-hold-toggle:hover .on-hold-toggle__count,
+.on-hold-toggle:focus-visible .on-hold-toggle__count {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(59, 130, 246, 0.35);
+}
+
 .on-hold-list {
   min-height: 64px;
   transition: background-color 0.2s ease, border-color 0.2s ease;
