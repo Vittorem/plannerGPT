@@ -6,6 +6,7 @@ const COLLECTION_NAME = 'users';
 const SCHEMA_VERSION = 1;
 const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
 const TASK_BUCKET_KEYS = [...COLUMN_KEYS, ON_HOLD_KEY];
+const DEFAULT_TASK_TITLE = 'Nueva tarea';
 
 let firebaseCore = null;
 
@@ -13,6 +14,12 @@ function uuid() {
   return typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
     : `id-${Math.random().toString(16).slice(2)}-${Date.now()}`;
+}
+
+function normalizeTaskTitleValue(value) {
+  const sanitized = typeof value === 'string' ? value : DEFAULT_TASK_TITLE;
+  const baseTitle = sanitized || DEFAULT_TASK_TITLE;
+  return baseTitle.toUpperCase();
 }
 
 async function loadFirebaseModules() {
@@ -98,7 +105,7 @@ function normalizeTask(rawTask) {
   const isTesting = rawTask.isTesting === true;
   return {
     id,
-    title: typeof rawTask.title === 'string' ? rawTask.title : 'Nueva tarea',
+    title: normalizeTaskTitleValue(rawTask.title),
     details: typeof rawTask.details === 'string' ? rawTask.details : '',
     createdAt: typeof rawTask.createdAt === 'number' ? rawTask.createdAt : Date.now(),
     updatedAt: typeof rawTask.updatedAt === 'number' ? rawTask.updatedAt : Date.now(),

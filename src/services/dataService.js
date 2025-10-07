@@ -67,6 +67,12 @@ function sanitizeText(value, fallback = '') {
   return typeof value === 'string' ? value : fallback;
 }
 
+function normalizeTaskTitle(value) {
+  const sanitized = sanitizeText(value, DEFAULT_TASK_TITLE);
+  const baseTitle = sanitized || DEFAULT_TASK_TITLE;
+  return baseTitle.toUpperCase();
+}
+
 export const dataService = {
   hydrate(remoteState) {
     stateManager.setStateFromRemote(remoteState);
@@ -178,7 +184,7 @@ export const dataService = {
       const [category] = getCategoryTuple(draft, categoryId);
       createdTask = {
         id: uuid(),
-        title: sanitizeText(title, DEFAULT_TASK_TITLE) || DEFAULT_TASK_TITLE,
+        title: normalizeTaskTitle(title),
         details: '',
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -196,7 +202,7 @@ export const dataService = {
     stateManager.commit('task:update:title', payload, (draft) => {
       const [category] = getCategoryTuple(draft, categoryId);
       const { task } = findTaskLocation(category, taskId);
-      task.title = sanitizeText(title, DEFAULT_TASK_TITLE) || DEFAULT_TASK_TITLE;
+      task.title = normalizeTaskTitle(title);
       task.updatedAt = Date.now();
       payload.title = task.title;
     });
