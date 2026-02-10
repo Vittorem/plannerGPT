@@ -1,11 +1,17 @@
 {
+  "name": "planner-gpt",
+  "version": "2.0.0",
+  "description": "Planner personal – organiza, prioriza y mantén el avance de tus tareas.",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "dev:sandbox": "vite --mode sandbox",
-    "build": "vite build"
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "firebase": "^12.3.0"
+    "firebase": "^12.3.0",
+    "sortablejs": "^1.15.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.13",

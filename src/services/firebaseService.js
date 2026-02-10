@@ -1,20 +1,16 @@
 import { firebaseConfig } from '../config/firebaseConfig.js';
-import { TASK_COLUMNS, ON_HOLD_KEY } from '../constants/index.js';
+import {
+  TASK_COLUMNS,
+  ON_HOLD_KEY,
+  TASK_BUCKET_KEYS,
+  DEFAULT_TASK_TITLE
+} from '../constants/index.js';
+import { uuid } from '../utils/id.js';
 
-const FIREBASE_VERSION = '10.12.2';
 const COLLECTION_NAME = 'users';
 const SCHEMA_VERSION = 1;
-const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
-const TASK_BUCKET_KEYS = [...COLUMN_KEYS, ON_HOLD_KEY];
-const DEFAULT_TASK_TITLE = 'Nueva tarea';
 
 let firebaseCore = null;
-
-function uuid() {
-  return typeof crypto !== 'undefined' && crypto.randomUUID
-    ? crypto.randomUUID()
-    : `id-${Math.random().toString(16).slice(2)}-${Date.now()}`;
-}
 
 function normalizeTaskTitleValue(value) {
   const sanitized = typeof value === 'string' ? value : DEFAULT_TASK_TITLE;
@@ -24,9 +20,9 @@ function normalizeTaskTitleValue(value) {
 
 async function loadFirebaseModules() {
   const [appModule, authModule, firestoreModule] = await Promise.all([
-    import(/* @vite-ignore */ `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-app.js`),
-    import(/* @vite-ignore */ `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-auth.js`),
-    import(/* @vite-ignore */ `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-firestore.js`)
+    import('firebase/app'),
+    import('firebase/auth'),
+    import('firebase/firestore')
   ]);
 
   return { appModule, authModule, firestoreModule };
@@ -168,15 +164,15 @@ function normalizeRemoteState(snapshot) {
 
   const categories = Array.isArray(data.categories)
     ? data.categories
-        .map((category, index) => normalizeCategory(category, index))
-        .filter(Boolean)
-        .sort((a, b) => a.position - b.position)
+      .map((category, index) => normalizeCategory(category, index))
+      .filter(Boolean)
+      .sort((a, b) => a.position - b.position)
     : [];
 
   const trash = Array.isArray(data.trash)
     ? data.trash
-        .map((item) => normalizeTrashEntry(item))
-        .filter((item) => item?.task)
+      .map((item) => normalizeTrashEntry(item))
+      .filter((item) => item?.task)
     : [];
 
   const metadata = {

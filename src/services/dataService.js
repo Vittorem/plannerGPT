@@ -1,16 +1,14 @@
 import { stateManager } from './state.js';
-import { CATEGORY_COLORS, TASK_COLUMNS, ON_HOLD_KEY } from '../constants/index.js';
-
-const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
-const TASK_BUCKET_KEYS = [...COLUMN_KEYS, ON_HOLD_KEY];
-const DEFAULT_TASK_TITLE = 'Nueva tarea';
-const DEFAULT_CATEGORY_NAME = 'Nueva categoría';
-
-function uuid() {
-  return typeof crypto !== 'undefined' && crypto.randomUUID
-    ? crypto.randomUUID()
-    : `id-${Math.random().toString(16).slice(2)}-${Date.now()}`;
-}
+import {
+  CATEGORY_COLORS,
+  TASK_COLUMNS,
+  ON_HOLD_KEY,
+  COLUMN_KEYS,
+  TASK_BUCKET_KEYS,
+  DEFAULT_TASK_TITLE,
+  DEFAULT_CATEGORY_NAME
+} from '../constants/index.js';
+import { uuid } from '../utils/id.js';
 
 function createEmptyColumns() {
   return TASK_BUCKET_KEYS.reduce((acc, key) => {

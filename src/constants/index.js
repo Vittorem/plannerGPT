@@ -19,3 +19,15 @@ export const TASK_COLUMNS = [
 
 export const ON_HOLD_KEY = 'onHold';
 export const ON_HOLD_LABEL = 'On Hold';
+
+/** Todas las claves de columna visibles del tablero */
+export const COLUMN_KEYS = TASK_COLUMNS.map((column) => column.key);
+
+/** Todas las claves donde se almacenan tareas (columnas visibles + On Hold) */
+export const TASK_BUCKET_KEYS = [...COLUMN_KEYS, ON_HOLD_KEY];
+
+/** Título por defecto para tareas nuevas */
+export const DEFAULT_TASK_TITLE = 'Nueva tarea';
+
+/** Nombre por defecto para categorías nuevas */
+export const DEFAULT_CATEGORY_NAME = 'Nueva categoría';

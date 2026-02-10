@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Planner personal – organiza, prioriza y mantén el avance de tus tareas." />
   <title>PlannerGPT</title>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23059669' d='M7 4a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm0 2h10a1 1 0 0 1 1 1v2H6V7a1 1 0 0 1 1-1Zm-1 5h12v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8Z'/></svg>" />
@@ -11,11 +12,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Quill Rich Text Editor -->
+  <!-- Quill Rich Text Editor (CSS only – JS loaded globally for simplicity) -->
   <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-  <script type="module" crossorigin src="/assets/index-Dd59Zoeq.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-ByuXpgYY.css">
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js" defer></script>
+  <script type="module" crossorigin src="/assets/index-BeMO-gwM.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-jqgp7aPy.css">
 </head>
 
 <body class="h-full bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
@@ -126,11 +127,37 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      /* Asegura que esté por encima del contenido */
       background-color: #ffffff;
-      /* Evita que el texto de abajo se vea a través */
       border-bottom: 1px solid #ccc !important;
-      /* Separador visual */
+    }
+
+    .dark .ql-toolbar.ql-snow {
+      background-color: #1e293b;
+      border-color: #334155 !important;
+    }
+
+    .dark .ql-toolbar .ql-stroke {
+      stroke: #94a3b8;
+    }
+
+    .dark .ql-toolbar .ql-fill {
+      fill: #94a3b8;
+    }
+
+    .dark .ql-toolbar .ql-picker-label {
+      color: #94a3b8;
+    }
+
+    .dark .ql-container.ql-snow {
+      border-color: #334155;
+    }
+
+    .dark .ql-editor {
+      color: #e2e8f0;
+    }
+
+    .dark .ql-editor.ql-blank::before {
+      color: #64748b;
     }
 
     #quill-editor .ql-editor {

@@ -10,6 +10,11 @@ const DIVISIONS = [
   { amount: Number.POSITIVE_INFINITY, unit: 'year' }
 ];
 
+const ON_HOLD_MONTH_LABELS = [
+  'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN',
+  'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'
+];
+
 export function formatRelativeTime(timestamp) {
   if (!timestamp) return 'hace instantes';
   const now = Date.now();
@@ -37,4 +42,18 @@ export function formatDate(timestamp) {
   return new Intl.DateTimeFormat('es', {
     dateStyle: 'medium'
   }).format(date);
+}
+
+/**
+ * Formatea un timestamp de On Hold como "DD/MES/YYYY".
+ * Centralizado para evitar duplicación entre uiService y eventController.
+ */
+export function formatOnHoldTimestamp(timestamp) {
+  if (!timestamp) return '';
+  const date = new Date(Number(timestamp));
+  if (Number.isNaN(date.getTime())) return '';
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = ON_HOLD_MONTH_LABELS[date.getMonth()] ?? '';
+  const year = date.getFullYear();
+  return month ? `${day}/${month}/${year}` : `${day}/${year}`;
 }
