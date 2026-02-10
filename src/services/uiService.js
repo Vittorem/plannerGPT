@@ -56,9 +56,8 @@ export const uiService = {
 
         <h1 class="text-2xl font-semibold text-red-400">Error crÃ­tico</h1>
 
-        <p class="mt-4 text-sm text-slate-400">${
-          error?.message ?? "No se pudo inicializar la aplicaciÃ³n."
-        }</p>
+        <p class="mt-4 text-sm text-slate-400">${error?.message ?? "No se pudo inicializar la aplicaciÃ³n."
+      }</p>
 
       </div>
 
@@ -243,38 +242,45 @@ function ensureBoardView(state) {
   if (state.user && firstRender) {
     // La lógica de renderBoardView se mueve aquí para simplificar y evitar inconsistencias.
     registry.root.innerHTML = `
-    <div class="flex min-h-screen flex-col bg-slate-100" data-view="board">      
-      <header class="border-b border-slate-200 bg-white p-4 md:py-6 md:px-6">
-        <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4">
+    <div class="flex min-h-screen flex-col" data-view="board">      
+      <header class="app-header p-4 md:py-6 md:px-6">
+        <div class="mx-auto flex w-full flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 class="text-xl font-semibold text-slate-800">Planner personal</h1>
-            <p class="hidden text-sm text-slate-500 md:block">Organiza, prioriza y mantén el avance de tus tareas.</p>
+            <h1 class="text-xl font-semibold text-slate-800 dark:text-slate-100">Planner personal</h1>
+            <p class="hidden text-sm text-slate-500 md:block dark:text-slate-400">Organiza, prioriza y mantén el avance de tus tareas.</p>
           </div>
           <div class="flex items-center gap-3">
-            <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white p-2 text-sm shadow-sm md:px-3 md:py-2">
-              <img data-role="profile-photo" class="h-9 w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${
-                state.user?.photoURL ?? ""
-              }" referrerpolicy="no-referrer" />
-              <span data-role="profile-name" class="hidden font-medium text-slate-700 md:inline">${
-                state.user?.displayName ?? ""
-              }</span>
+             <button
+              onclick="document.documentElement.classList.toggle('dark')"
+              class="theme-toggle rounded-full p-2.5"
+              title="Cambiar tema"
+            >
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+              </svg>
+            </button>
+            <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white p-2 text-sm shadow-sm md:px-3 md:py-2 dark:border-slate-700 dark:bg-slate-800">
+              <img data-role="profile-photo" class="h-9 w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${state.user?.photoURL ?? ""
+      }" referrerpolicy="no-referrer" />
+              <span data-role="profile-name" class="hidden font-medium text-slate-700 md:inline dark:text-slate-200">${state.user?.displayName ?? ""
+      }</span>
             </div>
-            <button data-role="logout" class="rounded-full border border-slate-200 bg-white p-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 md:px-4 md:py-2">
+            <button data-role="logout" class="rounded-full border border-slate-200 bg-white p-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 md:px-4 md:py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-900/30 dark:hover:text-red-400">
               Cerrar sesión
             </button>
           </div>
         </div>
       </header>
-      <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-8">
+      <main class="mx-auto flex w-full flex-1 flex-col gap-6 px-6 py-8">
         <div class="flex flex-wrap items-center gap-3">
-          <button data-role="add-category" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100">Nueva categoría</button>
-          <button data-role="export-pdf" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600">Exportar a PDF</button>
-          <label class="relative inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600">Importar desde PDF<input type="file" accept="application/pdf" data-role="import-pdf" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
-          <button data-role="open-trash" class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-100">Papelera</button>
-          <div data-role="sync-indicator" class="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs text-emerald-600"><span class="h-2 w-2 animate-ping rounded-full bg-emerald-400"></span><span class="sync-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">Sincronizando</span></div>
+          <button data-role="add-category" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100 dark:border-emerald-900/30 dark:bg-emerald-900/20 dark:text-emerald-400 dark:hover:bg-emerald-900/40">Nueva categoría</button>
+          <button data-role="export-pdf" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400">Exportar a PDF</button>
+          <label class="relative inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400">Importar desde PDF<input type="file" accept="application/pdf" data-role="import-pdf" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
+          <button data-role="open-trash" class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-100 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40">Papelera</button>
+          <div data-role="sync-indicator" class="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs text-emerald-600 dark:border-emerald-900/30 dark:bg-emerald-900/20 dark:text-emerald-400"><span class="h-2 w-2 animate-ping rounded-full bg-emerald-400"></span><span class="sync-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">Sincronizando</span></div>
         </div>
         <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-4 pb-16"></section>
-        <div data-role="empty-state" class="hidden rounded-xl border border-dashed border-slate-300 bg-white px-8 py-16 text-center shadow-sm"><h2 class="text-lg font-semibold text-slate-700">Crea tu primera categoría</h2><p class="mt-2 text-sm text-slate-500">Agrupa las tareas por proyectos o áreas para comenzar a trabajar.</p></div>
+        <div data-role="empty-state" class="hidden rounded-xl border border-dashed border-slate-300 bg-white px-8 py-16 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800/50"><h2 class="text-lg font-semibold text-slate-700 dark:text-slate-200">Crea tu primera categoría</h2><p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Agrupa las tareas por proyectos o áreas para comenzar a trabajar.</p></div>
       </main>
     </div>`;
 
@@ -411,7 +417,7 @@ function ensureCategoryEntry(category) {
     const columnNode = document.createElement("div");
 
     columnNode.className =
-      "board-column flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4";
+      "board-column flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800";
 
     columnNode.dataset.columnKey = column.key;
 
@@ -420,7 +426,7 @@ function ensureCategoryEntry(category) {
     const columnHeader = document.createElement("div");
 
     columnHeader.className =
-      "flex items-center justify-between gap-2 text-sm font-semibold text-slate-600";
+      "flex items-center justify-between gap-2 text-sm font-semibold text-slate-600 dark:text-slate-400";
 
     const headerLabel = document.createElement("span");
 
@@ -441,7 +447,7 @@ function ensureCategoryEntry(category) {
     const countBadge = document.createElement("span");
 
     countBadge.className =
-      "rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-500 shadow-sm";
+      "rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-500 shadow-sm dark:bg-slate-700 dark:text-slate-300";
 
     countBadge.textContent = "0";
 
@@ -476,14 +482,14 @@ function ensureCategoryEntry(category) {
 
   const onHoldSection = document.createElement("div");
   onHoldSection.className =
-    "on-hold-section relative mt-2 flex flex-col gap-3 rounded-xl border border-slate-200/60 bg-slate-50/60 p-4";
+    "on-hold-section relative mt-2 flex flex-col gap-3 rounded-xl border border-slate-200/60 bg-slate-50/60 p-4 dark:border-slate-700/60 dark:bg-slate-800/60";
   onHoldSection.dataset.role = "onhold-container";
   onHoldSection.dataset.categoryId = category.id;
 
   const onHoldToggle = document.createElement("button");
   onHoldToggle.type = "button";
   onHoldToggle.className =
-    "on-hold-toggle relative z-10 grid w-full place-items-center rounded-xl border border-transparent bg-transparent px-4 py-5 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400";
+    "on-hold-toggle relative z-10 grid w-full place-items-center rounded-xl border border-transparent bg-transparent px-4 py-5 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-400";
   onHoldToggle.dataset.role = "onhold-open";
   onHoldToggle.dataset.categoryId = category.id;
 
@@ -733,7 +739,7 @@ function ensureOnHoldTaskEntry(categoryId, task) {
 
   const element = document.createElement("div");
   element.className =
-    "on-hold-task group flex items-center justify-between gap-3 rounded-lg border border-slate-300/40 bg-white/50 px-3 py-2 text-sm text-slate-600 transition hover:border-slate-400 hover:bg-white";
+    "on-hold-task group flex items-center justify-between gap-3 rounded-lg border border-slate-300/40 bg-white/50 px-3 py-2 text-sm text-slate-600 transition hover:border-slate-400 hover:bg-white dark:bg-slate-700/50 dark:text-slate-300 dark:border-slate-600/40 dark:hover:bg-slate-700 dark:hover:border-slate-500";
   element.dataset.role = "onhold-task";
   element.dataset.taskId = task.id;
   element.dataset.categoryId = categoryId;
@@ -746,17 +752,17 @@ function ensureOnHoldTaskEntry(categoryId, task) {
   element.appendChild(info);
 
   const dateLabel = document.createElement("span");
-  dateLabel.className = "on-hold-task__date text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400/80";
+  dateLabel.className = "on-hold-task__date text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400/80 dark:text-slate-500";
   info.appendChild(dateLabel);
 
   const title = document.createElement("span");
-  title.className = "on-hold-task__title truncate text-slate-600";
+  title.className = "on-hold-task__title truncate text-slate-600 dark:text-slate-300";
   info.appendChild(title);
 
   const detailsButton = document.createElement("button");
   detailsButton.type = "button";
   detailsButton.className =
-    "on-hold-task__notes inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-300/60 bg-slate-200/70 text-slate-500 transition hover:border-slate-400 hover:text-slate-700";
+    "on-hold-task__notes inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-300/60 bg-slate-200/70 text-slate-500 transition hover:border-slate-400 hover:text-slate-700 dark:bg-slate-600/70 dark:text-slate-400 dark:border-slate-500/60 dark:hover:text-slate-300";
   detailsButton.dataset.role = "task-details";
   detailsButton.dataset.taskId = task.id;
   detailsButton.dataset.categoryId = categoryId;
@@ -803,8 +809,8 @@ function updateOnHoldTaskEntry(entry, task, categoryId) {
 
   const hasDetails = Boolean(
     task.details &&
-      task.details.trim() !== "" &&
-      task.details.trim() !== "<p><br></p>"
+    task.details.trim() !== "" &&
+    task.details.trim() !== "<p><br></p>"
   );
 
   entry.detailsButton.classList.toggle("on-hold-task__notes--active", hasDetails);
