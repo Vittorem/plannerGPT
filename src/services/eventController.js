@@ -32,6 +32,9 @@ export const eventController = {
     // Escucha cambios en el tamaño de la ventana para activar/desactivar SortableJS
     window.addEventListener('resize', () => queueSortableSetup());
 
+    // Swipe gestures for mobile column navigation
+    initSwipeGestures();
+
     stateManager.subscribe(queueSortableSetup);
     syncService.init().catch((error) => {
       console.error('No se pudo iniciar la sincronización', error);
@@ -85,6 +88,9 @@ function handleClick(event) {
       case 'category-add-task':
         addTask(actionNode.dataset.categoryId);
         break;
+      case 'global-add-task':
+        addGlobalTask();
+        break;
       case 'task-actions-menu':
         toggleTaskActionsMenu(actionNode);
         break;
@@ -130,6 +136,24 @@ function handleClick(event) {
         notificationService.show('Tarea marcada como testing.', {
           type: 'success',
         });
+        closeAllTaskActionMenus();
+        break;
+      }
+      case 'task-action-move': {
+        const { categoryId, taskId } = actionNode.closest('.task').dataset;
+        const targetColumn = actionNode.dataset.target;
+        if (categoryId && taskId && targetColumn) {
+          const state = stateManager.getState();
+          const category = state.categories.find(c => c.id === categoryId);
+          const isAlreadyCompleted = category?.tasks?.completed?.some(t => t.id === taskId);
+
+          dataService.moveTask(categoryId, taskId, targetColumn, 0);
+          notificationService.show('Tarea movida.', { type: 'success' });
+
+          if (targetColumn === 'completed' && !isAlreadyCompleted) {
+            triggerSensoryFeedback();
+          }
+        }
         closeAllTaskActionMenus();
         break;
       }
@@ -271,6 +295,61 @@ function handleKeydown(event) {
   }
 }
 
+// ─── Swipe Gestures ────────────────────────────────────────────────────
+
+function initSwipeGestures() {
+  const SWIPE_THRESHOLD = 50;
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    if (!isMobileView()) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!isMobileView()) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+    // Only consider horizontal swipes (not vertical scrolling)
+    if (Math.abs(deltaX) < SWIPE_THRESHOLD || Math.abs(deltaY) > Math.abs(deltaX)) return;
+
+    // Find the closest category to the touch
+    const category = e.target.closest('.category');
+    if (!category) return;
+
+    const tabsContainer = category.querySelector('[data-role="category-tabs"]');
+    if (!tabsContainer) return;
+
+    const tabs = Array.from(tabsContainer.querySelectorAll('[data-role="column-tab"]'));
+    const activeIndex = tabs.findIndex(t => t.classList.contains('active-tab'));
+    if (activeIndex === -1) return;
+
+    const direction = deltaX < 0 ? 1 : -1; // swipe left = go right (+1)
+    const nextIndex = activeIndex + direction;
+
+    if (nextIndex < 0 || nextIndex >= tabs.length) return;
+
+    // Trigger the tab click
+    tabs[nextIndex].click();
+
+    // Add directional animation to the newly visible column
+    const board = category.querySelector('.category__board');
+    if (board) {
+      const visibleColumn = board.querySelector('.board-column:not(.hidden)');
+      if (visibleColumn) {
+        const animClass = direction > 0 ? 'swipe-enter-left' : 'swipe-enter-right';
+        visibleColumn.classList.add(animClass);
+        visibleColumn.addEventListener('animationend', () => {
+          visibleColumn.classList.remove(animClass);
+        }, { once: true });
+      }
+    }
+  }, { passive: true });
+}
+
 function createCategory() {
   const category = dataService.addCategory();
   notificationService.show('Categoría creada.', { type: 'success' });
@@ -318,6 +397,28 @@ function addTask(categoryId) {
     const node = list?.querySelector(`[data-task-id="${task.id}"] textarea`);
     node?.focus();
     node?.select?.();
+  });
+}
+
+function addGlobalTask() {
+  const state = stateManager.getState();
+  if (!state.categories || state.categories.length === 0) {
+    notificationService.show('Crea un proyecto o categoría primero.', { type: 'info' });
+    return;
+  }
+
+  // Utilizar la primera categoría disponible
+  const categoryId = state.categories[0].id;
+  const task = dataService.addTask(categoryId);
+  notificationService.show('Tarea rápida añadida a ' + state.categories[0].name, { type: 'success' });
+
+  requestAnimationFrame(() => {
+    const list = uiService.getTasksListElement(categoryId, 'pending');
+    if (list) {
+      const node = list.querySelector(`[data-task-id="${task.id}"] textarea`);
+      node?.focus();
+      node?.select?.();
+    }
   });
 }
 
@@ -567,6 +668,27 @@ function handleTaskSort(event, categoryId, columnKey) {
     dataService.reorderTasks(categoryId, targetColumn, ids);
   } else {
     dataService.moveTask(categoryId, taskId, targetColumn, targetIndex);
+    if (targetColumn === 'completed' && originColumn !== 'completed') {
+      triggerSensoryFeedback();
+    }
+  }
+}
+
+function triggerSensoryFeedback() {
+  if (navigator.vibrate) {
+    // Patrón corto de vibración
+    navigator.vibrate(50);
+  }
+
+  if (typeof confetti === 'function') {
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#10b981', '#34d399', '#fcc419', '#3b82f6'],
+      disableForReducedMotion: true,
+      zIndex: 100
+    });
   }
 }
 

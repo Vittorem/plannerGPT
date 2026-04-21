@@ -91,7 +91,12 @@ export const uiService = {
 
   updateSyncIndicator(isSyncing) {
     if (!registry.syncIndicator) return;
-    registry.syncIndicator.classList.toggle('hidden', !isSyncing);
+    if (isSyncing) {
+      registry.syncIndicator.classList.add('hidden', 'md:flex');
+    } else {
+      registry.syncIndicator.classList.add('hidden');
+      registry.syncIndicator.classList.remove('md:flex');
+    }
   },
 
   render(state) {
@@ -237,43 +242,64 @@ function ensureBoardView(state) {
 
     registry.root.innerHTML = `
     <div class="flex min-h-screen flex-col" data-view="board">      
-      <header class="app-header p-4 md:py-6 md:px-6">
-        <div class="mx-auto flex w-full flex-wrap items-center justify-between gap-4">
+      <header class="app-header px-4 py-3 md:py-6 md:px-6">
+        <div class="mx-auto flex w-full items-center justify-between gap-2 md:gap-4 md:flex-wrap">
           <div>
-            <h1 class="text-xl font-semibold text-slate-800 dark:text-slate-100">Planner personal</h1>
+            <h1 class="text-lg md:text-xl font-semibold text-slate-800 dark:text-slate-100">Planner</h1>
             <p class="hidden text-sm text-slate-500 md:block dark:text-slate-400">Organiza, prioriza y mantén el avance de tus tareas.</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 md:gap-3">
              <button
               data-role="toggle-theme"
-              class="theme-toggle rounded-full p-2.5"
+              class="theme-toggle rounded-full p-2 md:p-2.5"
               title="Cambiar tema"
             >
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
               </svg>
             </button>
-            <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white p-2 text-sm shadow-sm md:px-3 md:py-2 dark:border-slate-700 dark:bg-slate-800">
-              <img data-role="profile-photo" class="h-9 w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${photoURL}" referrerpolicy="no-referrer" />
+            <div class="flex items-center gap-2 md:gap-3 rounded-full border border-slate-200 bg-white p-1.5 md:p-2 text-sm shadow-sm md:px-3 md:py-2 dark:border-slate-700 dark:bg-slate-800">
+              <img data-role="profile-photo" class="h-8 w-8 md:h-9 md:w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${photoURL}" referrerpolicy="no-referrer" />
               <span data-role="profile-name" class="hidden font-medium text-slate-700 md:inline dark:text-slate-200">${userName}</span>
             </div>
-            <button data-role="logout" class="rounded-full border border-slate-200 bg-white p-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 md:px-4 md:py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-900/30 dark:hover:text-red-400">
-              Cerrar sesión
+            <button data-role="logout" class="rounded-full border border-slate-200 bg-white p-2 md:p-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 md:px-4 md:py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-900/30 dark:hover:text-red-400" title="Cerrar sesión">
+              <svg class="h-5 w-5 md:hidden" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
+              <span class="hidden md:inline">Cerrar sesión</span>
             </button>
           </div>
         </div>
       </header>
-      <main class="mx-auto flex w-full flex-1 flex-col gap-6 px-6 py-8">
-        <div class="flex flex-wrap items-center gap-3">
+      <main class="mx-auto flex w-full flex-1 flex-col gap-4 md:gap-6 px-3 py-3 md:px-6 md:py-8">
+        <div class="desktop-actions flex flex-wrap items-center gap-3">
           <button data-role="add-category" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100 dark:border-emerald-900/30 dark:bg-emerald-900/20 dark:text-emerald-400 dark:hover:bg-emerald-900/40">Nueva categoría</button>
           <button data-role="export-pdf" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400">Exportar a PDF</button>
           <label class="relative inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400">Importar desde PDF<input type="file" accept="application/pdf" data-role="import-pdf" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
           <button data-role="open-trash" class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-100 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40">Papelera</button>
           <div data-role="sync-indicator" class="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs text-emerald-600 dark:border-emerald-900/30 dark:bg-emerald-900/20 dark:text-emerald-400"><span class="h-2 w-2 animate-ping rounded-full bg-emerald-400"></span><span class="sync-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">Sincronizando</span></div>
         </div>
-        <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-4 pb-16"></section>
+        <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-4 pb-4 md:pb-16"></section>
         <div data-role="empty-state" class="hidden rounded-xl border border-dashed border-slate-300 bg-white px-8 py-16 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800/50"><h2 class="text-lg font-semibold text-slate-700 dark:text-slate-200">Crea tu primera categoría</h2><p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Agrupa las tareas por proyectos o áreas para comenzar a trabajar.</p></div>
       </main>
+      <button data-role="global-add-task" class="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg transition hover:scale-105 hover:bg-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/30" title="Añadir tarea rápida">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+      </button>
+      <nav class="bottom-nav md:hidden" data-role="bottom-nav">
+        <button data-role="add-category" class="bottom-nav__item" title="Nueva categoría">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5v6m3-3H9m4.06-7.19-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" /></svg>
+          <span>Nueva</span>
+        </button>
+        <button data-role="export-pdf" class="bottom-nav__item" title="Exportar PDF">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+          <span>PDF</span>
+        </button>
+        <button data-role="open-trash" class="bottom-nav__item" title="Papelera">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+          <span>Papelera</span>
+          <span data-role="bottom-nav-trash-badge" class="bottom-nav__badge" style="display:none">0</span>
+        </button>
+      </nav>
     </div>`;
 
     cacheBoardReferences();
@@ -369,17 +395,43 @@ function ensureCategoryEntry(category) {
   const deleteButton = root.querySelector('.category__delete');
   const notesInput = root.querySelector('.category__notes');
   const body = root.querySelector('.category__body');
+  const tabsContainer = root.querySelector('[data-role="category-tabs"]');
   const board = root.querySelector('.category__board');
   const addTaskButton = root.querySelector('.category__add-task');
 
   const columns = new Map();
+  const tabs = new Map();
 
-  TASK_COLUMNS.forEach((column) => {
+  TASK_COLUMNS.forEach((column, index) => {
+    // Generate Column
     const columnNode = document.createElement('div');
+    // Hide all columns on mobile except the first one (Pendientes)
+    const hiddenOnMobile = index === 0 ? '' : 'hidden md:flex';
+    const baseFlex = index === 0 ? 'flex' : 'hidden md:flex';
     columnNode.className =
-      'board-column flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800';
+      `board-column ${baseFlex} flex-col w-full gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3 md:p-4 md:w-auto dark:border-slate-700 dark:bg-slate-800`;
     columnNode.dataset.columnKey = column.key;
     columnNode.dataset.categoryId = category.id;
+
+    // Generate Tab
+    const tabButton = document.createElement('button');
+    tabButton.className = 'whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-medium transition-colors border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300';
+    if (index === 0) {
+      tabButton.classList.add('active-tab', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'dark:bg-emerald-900/20', 'dark:text-emerald-400', 'dark:border-emerald-800');
+    }
+    tabButton.dataset.role = 'column-tab';
+    tabButton.dataset.columnKey = column.key;
+
+    const tabLabel = document.createTextNode(column.label);
+    const tabCount = document.createElement('span');
+    tabCount.className = 'tab-count';
+    tabCount.dataset.role = 'tab-count';
+    tabCount.dataset.columnKey = column.key;
+    tabCount.textContent = '0';
+    tabButton.append(tabLabel, tabCount);
+
+    tabsContainer.appendChild(tabButton);
+    tabs.set(column.key, tabButton);
 
     const columnHeader = document.createElement('div');
     columnHeader.className =
@@ -425,14 +477,14 @@ function ensureCategoryEntry(category) {
   // On Hold section
   const onHoldSection = document.createElement('div');
   onHoldSection.className =
-    'on-hold-section relative mt-2 flex flex-col gap-3 rounded-xl border border-slate-200/60 bg-slate-50/60 p-4 dark:border-slate-700/60 dark:bg-slate-800/60';
+    'on-hold-section relative mt-2 flex flex-col gap-3 rounded-xl border border-slate-200/60 bg-slate-50/60 p-3 md:p-4 dark:border-slate-700/60 dark:bg-slate-800/60';
   onHoldSection.dataset.role = 'onhold-container';
   onHoldSection.dataset.categoryId = category.id;
 
   const onHoldToggle = document.createElement('button');
   onHoldToggle.type = 'button';
   onHoldToggle.className =
-    'on-hold-toggle relative z-10 grid w-full place-items-center rounded-xl border border-transparent bg-transparent px-4 py-5 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-400';
+    'on-hold-toggle relative z-10 grid w-full place-items-center rounded-xl border border-transparent bg-transparent px-3 py-3 md:px-4 md:py-5 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-400';
   onHoldToggle.dataset.role = 'onhold-open';
   onHoldToggle.dataset.categoryId = category.id;
 
@@ -457,6 +509,25 @@ function ensureCategoryEntry(category) {
   onHoldSection.append(onHoldToggle, onHoldList);
   body.insertBefore(onHoldSection, notesInput);
 
+  // Notes toggle button for mobile (collapses notes by default)
+  const notesToggle = document.createElement('button');
+  notesToggle.type = 'button';
+  notesToggle.className = 'notes-toggle';
+  notesToggle.dataset.role = 'toggle-notes';
+  notesToggle.dataset.categoryId = category.id;
+  const notesToggleDot = document.createElement('span');
+  notesToggleDot.className = 'notes-toggle__dot';
+  const notesToggleLabel = document.createElement('span');
+  notesToggleLabel.textContent = '📝 Notas';
+  notesToggle.append(notesToggleDot, notesToggleLabel);
+  body.insertBefore(notesToggle, notesInput);
+  // Collapse notes by default on mobile
+  notesInput.classList.add('category__notes--collapsed');
+  notesToggle.addEventListener('click', () => {
+    const isCollapsed = notesInput.classList.toggle('category__notes--collapsed');
+    notesToggleLabel.textContent = isCollapsed ? '📝 Notas' : '📝 Ocultar notas';
+  });
+
   titleInput.dataset.role = 'category-title';
   collapseButton.dataset.role = 'category-collapse';
   deleteButton.dataset.role = 'category-delete';
@@ -464,21 +535,36 @@ function ensureCategoryEntry(category) {
   addTaskButton.dataset.role = 'category-add-task';
 
   // Event listener for mobile tabs
-  board.addEventListener('click', (event) => {
+  tabsContainer.addEventListener('click', (event) => {
     const tabButton = event.target.closest("[data-role='column-tab']");
     if (!tabButton) return;
 
     const { columnKey } = tabButton.dataset;
-    board
-      .querySelectorAll("[data-role='column-tab']")
-      .forEach((btn) => btn.classList.remove('active'));
-    tabButton.classList.add('active');
 
+    // Update active tab styling
+    tabsContainer
+      .querySelectorAll("[data-role='column-tab']")
+      .forEach((btn) => {
+        btn.classList.remove('active-tab', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'dark:bg-emerald-900/20', 'dark:text-emerald-400', 'dark:border-emerald-800');
+        btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+      });
+
+    tabButton.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+    tabButton.classList.add('active-tab', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'dark:bg-emerald-900/20', 'dark:text-emerald-400', 'dark:border-emerald-800');
+
+    // Toggle column visibility
     board
       .querySelectorAll('.board-column')
-      .forEach((col) =>
-        col.classList.toggle('hidden', col.dataset.columnKey !== columnKey)
-      );
+      .forEach((col) => {
+        if (col.dataset.columnKey === columnKey) {
+          col.classList.remove('hidden');
+          col.classList.add('flex');
+        } else {
+          col.classList.remove('flex');
+          col.classList.add('hidden');
+        }
+        col.classList.add('md:flex'); // Ensure all stay flex on desktop
+      });
   });
 
   entry = {
@@ -550,7 +636,22 @@ function updateCategoryEntry(entry, category, autoFocus = false) {
 
     columnEntry.countBadge.textContent = String(tasks.length);
     renderTasksForColumn(category.id, column.key, tasks, columnEntry.list);
+
+    // Update mobile tab count badge
+    const tabCountBadge = entry.root.querySelector(
+      `[data-role="tab-count"][data-column-key="${column.key}"]`
+    );
+    if (tabCountBadge) {
+      tabCountBadge.textContent = String(tasks.length);
+    }
   });
+
+  // Update notes toggle dot indicator
+  const notesToggleDot = entry.root.querySelector('.notes-toggle__dot');
+  if (notesToggleDot) {
+    const hasNotes = (category.notes ?? '').trim().length > 0;
+    notesToggleDot.classList.toggle('notes-toggle__dot--visible', hasNotes);
+  }
 
   const onHoldTasks = Array.isArray(category.tasks?.[ON_HOLD_KEY])
     ? category.tasks[ON_HOLD_KEY]
@@ -702,12 +803,14 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
     entry.testingAction.dataset.categoryId = categoryId;
   }
 
-  const shouldShowActions =
+  const shouldShowOnDesktop =
     columnKey === 'inProgress' || columnKey === 'priority';
 
   if (entry.actionsWrapper) {
-    entry.actionsWrapper.classList.toggle('hidden', !shouldShowActions);
-    if (!shouldShowActions) {
+    entry.actionsWrapper.classList.toggle('md:hidden', !shouldShowOnDesktop);
+    entry.actionsWrapper.classList.remove('hidden'); // Guarantee visibility on mobile
+
+    if (!shouldShowOnDesktop) {
       entry.actionsButton?.setAttribute('aria-expanded', 'false');
       entry.actionsMenu?.classList.add('hidden');
     }
@@ -786,20 +889,27 @@ function updateEmptyState(isEmpty) {
 }
 
 function updateTrashBadge(count) {
-  const trashButton = registry.root?.querySelector('[data-role="open-trash"]');
-  if (!trashButton) return;
-
-  let badge = trashButton.querySelector('[data-role="trash-count"]');
-  if (!badge) {
-    badge = document.createElement('span');
-    badge.dataset.role = 'trash-count';
-    badge.className =
-      'inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-red-500/20 px-2 text-xs font-semibold text-red-300';
-    trashButton.appendChild(badge);
+  // Desktop trash button badge
+  const trashButton = registry.root?.querySelector('.desktop-actions [data-role="open-trash"]');
+  if (trashButton) {
+    let badge = trashButton.querySelector('[data-role="trash-count"]');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.dataset.role = 'trash-count';
+      badge.className =
+        'inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-red-500/20 px-2 text-xs font-semibold text-red-300';
+      trashButton.appendChild(badge);
+    }
+    badge.textContent = String(count);
+    badge.classList.toggle('hidden', count === 0);
   }
 
-  badge.textContent = String(count);
-  badge.classList.toggle('hidden', count === 0);
+  // Bottom nav trash badge
+  const bottomBadge = registry.root?.querySelector('[data-role="bottom-nav-trash-badge"]');
+  if (bottomBadge) {
+    bottomBadge.textContent = String(count);
+    bottomBadge.style.display = count > 0 ? '' : 'none';
+  }
 }
 
 function toggleLoadingOverlay(isLoading) {

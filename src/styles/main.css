@@ -667,3 +667,337 @@ textarea::-webkit-scrollbar-track,
 .dark .on-hold-toggle:hover {
   color: var(--text-main) !important;
 }
+
+/* ═══════════════════════════════════════════════════════ */
+/* ═══  MOBILE – BOTTOM NAVIGATION BAR                ═══ */
+/* ═══════════════════════════════════════════════════════ */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(12px);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.dark .bottom-nav {
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.bottom-nav__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-nav__item:active {
+  color: rgb(var(--color-pending));
+}
+
+.bottom-nav__item svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.bottom-nav__item--active {
+  color: rgb(var(--color-pending));
+}
+
+.bottom-nav__badge {
+  position: absolute;
+  top: 0.15rem;
+  right: calc(50% - 1rem);
+  min-width: 1rem;
+  height: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0 0.25rem;
+  line-height: 1;
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ═══  MOBILE – FULLSCREEN MODALS                     ═══ */
+/* ═══════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  .modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    animation: modal-slide-up 0.3s ease;
+  }
+
+  .modal__body {
+    max-height: none;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal__header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg-card);
+  }
+
+  .modal__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--bg-card);
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @keyframes modal-slide-up {
+    from {
+      transform: translateY(100%);
+      opacity: 0.8;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ═══  MOBILE – ENHANCED TABS WITH COUNTS             ═══ */
+/* ═══════════════════════════════════════════════════════ */
+
+.category__tabs {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.category__tabs [data-role="column-tab"] {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  background: rgba(100, 116, 139, 0.15);
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.active-tab .tab-count {
+  background: rgba(var(--color-pending), 0.25);
+  color: rgb(var(--color-pending));
+}
+
+/* Active tab bottom indicator */
+.active-tab {
+  position: relative;
+}
+
+.active-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgb(var(--color-pending));
+  animation: tab-indicator-in 0.25s ease;
+}
+
+@keyframes tab-indicator-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ═══  MOBILE – COLUMN SWIPE TRANSITION               ═══ */
+/* ═══════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  .board-column {
+    min-height: 180px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .board-column.swipe-enter-left {
+    animation: swipe-in-left 0.25s ease forwards;
+  }
+
+  .board-column.swipe-enter-right {
+    animation: swipe-in-right 0.25s ease forwards;
+  }
+
+  @keyframes swipe-in-left {
+    from {
+      transform: translateX(30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes swipe-in-right {
+    from {
+      transform: translateX(-30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ═══  TASK CARDS – TOUCH FEEDBACK                    ═══ */
+/* ═══════════════════════════════════════════════════════ */
+
+.task {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 767px) {
+  .task:active {
+    transform: scale(0.98);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ═══  MOBILE – COLLAPSIBLE CATEGORY NOTES            ═══ */
+/* ═══════════════════════════════════════════════════════ */
+
+.notes-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .notes-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .notes-toggle:active {
+    background: var(--bg-column);
+  }
+
+  .notes-toggle__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: rgb(var(--color-pending));
+    display: none;
+  }
+
+  .notes-toggle__dot--visible {
+    display: block;
+  }
+
+  .category__notes--collapsed {
+    display: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ═══  SAFE AREA + GLOBAL MOBILE ADJUSTMENTS          ═══ */
+/* ═══════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  /* Give space for bottom nav */
+  [data-view="board"] > main {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Compact header on mobile */
+  .app-header {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  /* Move FAB above bottom nav */
+  [data-role="global-add-task"] {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Hide desktop action bar on mobile */
+  .desktop-actions {
+    display: none !important;
+  }
+
+  /* Quill toolbar mobile adaptation */
+  .ql-toolbar.ql-snow {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .ql-toolbar .ql-formats {
+    margin-right: 0.25rem !important;
+  }
+}

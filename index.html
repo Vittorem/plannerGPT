@@ -3,11 +3,18 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PlannerGPT" />
   <meta name="description" content="Planner personal – organiza, prioriza y mantén el avance de tus tareas." />
   <title>PlannerGPT</title>
-  <link rel="icon"
+  <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23059669' d='M7 4a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm0 2h10a1 1 0 0 1 1 1v2H6V7a1 1 0 0 1 1-1Zm-1 5h12v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8Z'/></svg>" />
+  <!-- Apple Touch Icon fallback (using SVG for simplicity if supported, or rely on manifest) -->
+  <link rel="apple-touch-icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' fill='%231e293b'/><path fill='%23059669' d='M7 4a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm0 2h10a1 1 0 0 1 1 1v2H6V7a1 1 0 0 1 1-1Zm-1 5h12v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8Z'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -17,14 +24,14 @@
   <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js" defer></script>
 </head>
 
-<body class="h-full bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-  <div id="app" class="min-h-full"></div>
+<body class="h-[100dvh] bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+  <div id="app" class="min-h-[100dvh]"></div>
 
   <template id="category-template">
     <section
       class="category flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
       <header
-        class="category__header flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-4 dark:border-slate-700">
+        class="category__header flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-3 md:p-4 dark:border-slate-700">
         <div class="flex items-center gap-3">
           <span class="category__color h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
           <input
@@ -33,7 +40,7 @@
         </div>
         <div class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-400">
           <button
-            class="category__collapse inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-emerald-300 hover:text-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400"
+            class="category__collapse inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-emerald-300 hover:text-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400"
             title="Colapsar sección">
             <span class="sr-only">Colapsar</span>
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -43,7 +50,7 @@
             </svg>
           </button>
           <button
-            class="category__delete inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40"
+            class="category__delete inline-flex h-10 w-10 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40"
             title="Eliminar sección">
             <span class="sr-only">Eliminar</span>
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -54,12 +61,14 @@
           </button>
         </div>
       </header>
-      <div class="category__body grid gap-4 p-4">
+      <div class="category__body grid gap-4 p-3 md:p-4">
         <button
           class="category__add-task inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100 dark:border-emerald-900/30 dark:bg-emerald-900/20 dark:text-emerald-400 dark:hover:bg-emerald-900/40">
           <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white">+</span>
           Añadir tarea
         </button>
+        <div class="category__tabs flex w-full overflow-x-auto gap-2 mb-2 pb-2 md:hidden" data-role="category-tabs">
+        </div>
         <div class="category__board grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"></div>
         <textarea
           class="category__notes min-h-[120px] resize-y rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:focus:border-emerald-500"
@@ -77,7 +86,7 @@
         <div class="task__meta-row relative">
           <span
             class="task__meta block w-full cursor-pointer select-none rounded-md bg-slate-100 px-2 py-1 pr-10 text-center text-xs font-semibold text-slate-600 dark:bg-slate-600 dark:text-slate-300"></span>
-          <div class="task__actions absolute right-1 top-1/2 hidden -translate-y-1/2">
+          <div class="task__actions absolute right-1 top-1/2 flex md:hidden -translate-y-1/2">
             <button data-role="task-actions-menu" type="button"
               class="inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-500 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-400"
               aria-expanded="false">
@@ -98,6 +107,22 @@
                 </svg>
                 <span>Marcar como testing</span>
               </button>
+              <div class="my-1 border-t border-slate-100 dark:border-slate-700 md:hidden"></div>
+              <button data-role="task-action-move" data-target="pending" type="button"
+                class="md:hidden w-full text-left rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700">Mover
+                a Pendientes</button>
+              <button data-role="task-action-move" data-target="inProgress" type="button"
+                class="md:hidden w-full text-left rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700">Mover
+                a En Curso</button>
+              <button data-role="task-action-move" data-target="priority" type="button"
+                class="md:hidden w-full text-left rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700">Mover
+                a Prioridad</button>
+              <button data-role="task-action-move" data-target="blocked" type="button"
+                class="md:hidden w-full text-left rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700">Bloquear
+                tarea</button>
+              <button data-role="task-action-move" data-target="completed" type="button"
+                class="md:hidden w-full text-left rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700">Terminar
+                tarea ✨</button>
             </div>
           </div>
         </div>
