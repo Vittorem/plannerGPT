@@ -243,7 +243,7 @@ function ensureBoardView(state) {
   if (state.user && firstRender) {
     // La lógica de renderBoardView se mueve aquí para simplificar y evitar inconsistencias.
     registry.root.innerHTML = `
-    <div class="flex min-h-screen flex-col bg-slate-100" data-view="board">      
+    <div class="flex min-h-screen flex-col bg-slate-900" data-view="board">      
       <header class="border-b border-slate-200 bg-white p-4 md:py-6 md:px-6">
         <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4">
           <div>

@@ -1,12 +1,14 @@
 {
   "projects": {
-    "default": "plannergpt-9301e"
+    "default": "kingcandymx",
+    "plannergpt": "plannergpt-9301e",
+    "planner-victor": "planner-victor"
   },
   "targets": {
-    "plannergpt-9301e": {
+    "kingcandymx": {
       "hosting": {
         "planner-victor-2-0": [
-          "planner-victor-2-0"
+          "https-planner-victor-2-0"
         ]
       }
     }
