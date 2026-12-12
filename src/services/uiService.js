@@ -38,30 +38,48 @@ const registry = {
 
 export const uiService = {
   init() {
+    this.initTheme();
     registry.root = document.getElementById("app");
-
     renderLoginView(registry.root);
-
     registry.view = "login";
-
     stateManager.subscribe(handleStateChange);
+  },
+
+  initTheme() {
+    const savedTheme = localStorage.getItem("planner_theme");
+    const isDark = savedTheme === "dark";
+    this.setTheme(isDark ? "dark" : "light");
+  },
+
+  toggleTheme() {
+    const isDark = document.documentElement.classList.contains("dark");
+    const nextTheme = isDark ? "light" : "dark";
+    this.setTheme(nextTheme);
+    return nextTheme;
+  },
+
+  setTheme(theme) {
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("planner_theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.setAttribute("data-theme", "light");
+      localStorage.setItem("planner_theme", "light");
+    }
   },
 
   renderFatalError(error) {
     if (!registry.root) return;
 
     registry.root.innerHTML = `
-
       <div class="mx-auto max-w-xl py-24 text-center text-slate-200">
-
-        <h1 class="text-2xl font-semibold text-red-400">Error crÃ­tico</h1>
-
+        <h1 class="text-2xl font-semibold text-red-400">Error crítico</h1>
         <p class="mt-4 text-sm text-slate-400">${
-          error?.message ?? "No se pudo inicializar la aplicaciÃ³n."
+          error?.message ?? "No se pudo inicializar la aplicación."
         }</p>
-
       </div>
-
     `;
   },
 
@@ -76,6 +94,21 @@ export const uiService = {
       return entry.onHold?.list ?? null;
     }
     return entry.columns.get(columnKey)?.list ?? null;
+  },
+
+  setActiveMobileColumn(categoryId, columnKey) {
+    const entry = registry.categoryMap.get(categoryId);
+    if (!entry) return;
+
+    if (entry.mobileTabs) {
+      entry.mobileTabs.querySelectorAll('[data-role="mobile-column-tab"]').forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.columnKey === columnKey);
+      });
+    }
+
+    entry.columns.forEach((col, key) => {
+      col.root.classList.toggle("mobile-column-active", key === columnKey);
+    });
   },
 
   getModalRoot() {
@@ -243,38 +276,53 @@ function ensureBoardView(state) {
   if (state.user && firstRender) {
     // La lógica de renderBoardView se mueve aquí para simplificar y evitar inconsistencias.
     registry.root.innerHTML = `
-    <div class="flex min-h-screen flex-col bg-slate-900" data-view="board">      
-      <header class="border-b border-slate-200 bg-white p-4 md:py-6 md:px-6">
-        <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4">
+    <div class="flex min-h-screen flex-col bg-slate-100 text-slate-800" data-view="board">      
+      <header class="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md px-4 py-3.5 sm:px-8 shadow-2xs">
+        <div class="mx-auto flex w-full max-w-[1720px] flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 class="text-xl font-semibold text-slate-800">Planner personal</h1>
-            <p class="hidden text-sm text-slate-500 md:block">Organiza, prioriza y mantén el avance de tus tareas.</p>
+            <h1 class="text-xl font-bold tracking-tight text-slate-800">Planner</h1>
+            <p class="hidden text-xs text-slate-500 sm:block">Organiza, prioriza y mantén el avance de tus tareas.</p>
           </div>
           <div class="flex items-center gap-3">
-            <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white p-2 text-sm shadow-sm md:px-3 md:py-2">
-              <img data-role="profile-photo" class="h-9 w-9 rounded-full border-slate-200 object-cover" alt="Avatar" src="${
+            <button data-role="theme-toggle" class="theme-toggle-btn inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 shadow-2xs cursor-pointer" title="Alternar modo oscuro / claro" aria-label="Cambiar tema">
+              <svg class="theme-icon-moon h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 0 1 .26.77 7 7 0 0 0 9.958 7.967.75.75 0 0 1 1.067.853A8.5 8.5 0 1 1 6.647 1.921a.75.75 0 0 1 .808.083Z" clip-rule="evenodd" />
+              </svg>
+              <svg class="theme-icon-sun h-4 w-4 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 2a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 2Zm0 13a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 15Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.657-1.414a.75.75 0 0 0-1.06-1.06l-1.061 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06Zm-9.193 9.192a.75.75 0 0 0-1.06-1.06l-1.06 1.06a.75.75 0 1 0 1.06 1.06l1.06-1.06ZM18 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1-1.5 0h1.5A.75.75 0 0 1 18 10ZM5 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 5 10Zm9.546 4.95a.75.75 0 0 0 1.06-1.06l-1.06-1.06a.75.75 0 0 0-1.06 1.06l1.06 1.06ZM5.454 5.05a.75.75 0 0 0 1.06-1.06l-1.06-1.06a.75.75 0 0 0-1.06 1.06l1.06 1.06Z" />
+              </svg>
+            </button>
+            <div class="flex items-center gap-2.5 rounded-full border border-slate-300 bg-slate-50/80 p-1.5 text-sm shadow-2xs sm:px-3 sm:py-1.5">
+              <img data-role="profile-photo" class="h-8 w-8 rounded-full border border-slate-300 object-cover" alt="Avatar" src="${
                 state.user?.photoURL ?? ""
               }" referrerpolicy="no-referrer" />
-              <span data-role="profile-name" class="hidden font-medium text-slate-700 md:inline">${
+              <span data-role="profile-name" class="hidden font-medium text-slate-700 sm:inline text-xs">${
                 state.user?.displayName ?? ""
               }</span>
             </div>
-            <button data-role="logout" class="rounded-full border border-slate-200 bg-white p-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 md:px-4 md:py-2">
+            <button data-role="logout" class="rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 shadow-2xs cursor-pointer">
               Cerrar sesión
             </button>
           </div>
         </div>
       </header>
-      <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-8">
+      <main class="mx-auto flex w-full max-w-[1720px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
         <div class="flex flex-wrap items-center gap-3">
-          <button data-role="add-category" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100">Nueva categoría</button>
-          <button data-role="export-pdf" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600">Exportar a PDF</button>
-          <label class="relative inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:text-emerald-600">Importar desde PDF<input type="file" accept="application/pdf" data-role="import-pdf" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
-          <button data-role="open-trash" class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-100">Papelera</button>
+          <button data-role="add-category" class="inline-flex items-center gap-2 rounded-xl border border-emerald-300/80 bg-emerald-50/90 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 hover:shadow-xs cursor-pointer">
+            <span class="text-base font-bold">+</span> Nueva categoría
+          </button>
+          <button data-role="export-pdf" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 shadow-2xs cursor-pointer">Exportar a PDF</button>
+          <label class="relative inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 shadow-2xs cursor-pointer">Importar desde PDF<input type="file" accept="application/pdf" data-role="import-pdf" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
+          <button data-role="open-trash" class="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50/80 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100 hover:shadow-xs cursor-pointer">
+            <span>Papelera</span>
+          </button>
           <div data-role="sync-indicator" class="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs text-emerald-600"><span class="h-2 w-2 animate-ping rounded-full bg-emerald-400"></span><span class="sync-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">Sincronizando</span></div>
         </div>
-        <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-4 pb-16"></section>
-        <div data-role="empty-state" class="hidden rounded-xl border border-dashed border-slate-300 bg-white px-8 py-16 text-center shadow-sm"><h2 class="text-lg font-semibold text-slate-700">Crea tu primera categoría</h2><p class="mt-2 text-sm text-slate-500">Agrupa las tareas por proyectos o áreas para comenzar a trabajar.</p></div>
+        <section id="categories-board" data-role="categories-board" class="grid grid-cols-1 gap-6 pb-16"></section>
+        <div data-role="empty-state" class="hidden rounded-2xl border-2 border-dashed border-slate-300 bg-white px-8 py-20 text-center shadow-sm">
+          <h2 class="text-xl font-bold text-slate-700">Crea tu primera categoría</h2>
+          <p class="mt-2 text-sm text-slate-500">Agrupa tus tareas por proyectos o áreas para comenzar a organizar tu flujo de trabajo.</p>
+        </div>
       </main>
     </div>`;
 
@@ -397,6 +445,9 @@ function ensureCategoryEntry(category) {
 
   const deleteButton = root.querySelector(".category__delete");
 
+  const progressText = root.querySelector(".category__progress-text");
+  const progressBar = root.querySelector(".category__progress-bar");
+
   const notesInput = root.querySelector(".category__notes");
 
   const body = root.querySelector(".category__body");
@@ -407,11 +458,40 @@ function ensureCategoryEntry(category) {
 
   const columns = new Map();
 
-  TASK_COLUMNS.forEach((column) => {
+  // Contenedor de pestañas segmentadas para vista móvil
+  const mobileTabs = document.createElement("div");
+  mobileTabs.className = "category__mobile-tabs flex lg:hidden items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none";
+  mobileTabs.dataset.role = "mobile-tabs";
+
+  TASK_COLUMNS.forEach((column, index) => {
+    // Botón de pestaña móvil
+    const tabBtn = document.createElement("button");
+    tabBtn.type = "button";
+    tabBtn.dataset.role = "mobile-column-tab";
+    tabBtn.dataset.categoryId = category.id;
+    tabBtn.dataset.columnKey = column.key;
+    tabBtn.className = `mobile-tab-btn ${index === 0 ? "active" : ""}`;
+
+    const dot = document.createElement("span");
+    dot.className = "h-2 w-2 rounded-full shrink-0";
+    dot.style.backgroundColor = getColumnAccentColor(column.key);
+
+    const text = document.createElement("span");
+    text.textContent = column.label;
+
+    const count = document.createElement("span");
+    count.dataset.role = "mobile-tab-count";
+    count.className = "text-[11px] font-bold opacity-80";
+    count.textContent = "(0)";
+
+    tabBtn.append(dot, text, count);
+    mobileTabs.appendChild(tabBtn);
+
     const columnNode = document.createElement("div");
 
-    columnNode.className =
-      "board-column flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4";
+    columnNode.className = `board-column flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3 ${
+      index === 0 ? "mobile-column-active" : ""
+    }`;
 
     columnNode.dataset.columnKey = column.key;
 
@@ -420,36 +500,53 @@ function ensureCategoryEntry(category) {
     const columnHeader = document.createElement("div");
 
     columnHeader.className =
-      "flex items-center justify-between gap-2 text-sm font-semibold text-slate-600";
+      "flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 px-1";
 
     const headerLabel = document.createElement("span");
 
-    headerLabel.className = "inline-flex items-center gap-2";
+    headerLabel.className = "inline-flex items-center gap-1.5 truncate";
 
     const headerBadge = document.createElement("span");
 
-    headerBadge.className = "h-2.5 w-2.5 rounded-full";
+    headerBadge.className = "h-2 w-2 rounded-full shrink-0";
 
     headerBadge.style.backgroundColor = getColumnAccentColor(column.key);
 
     const headerText = document.createElement("span");
 
+    headerText.className = "truncate";
+
     headerText.textContent = column.label;
 
     headerLabel.append(headerBadge, headerText);
 
+    const headerRight = document.createElement("div");
+    headerRight.className = "flex items-center gap-1 shrink-0";
+
     const countBadge = document.createElement("span");
 
     countBadge.className =
-      "rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-500 shadow-sm";
+      "rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-500 shadow-xs border border-slate-200/60";
 
     countBadge.textContent = "0";
 
-    columnHeader.append(headerLabel, countBadge);
+    const quickAddButton = document.createElement("button");
+    quickAddButton.type = "button";
+    quickAddButton.dataset.role = "column-add-task";
+    quickAddButton.dataset.categoryId = category.id;
+    quickAddButton.dataset.columnKey = column.key;
+    quickAddButton.className =
+      "inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 transition cursor-pointer text-xs font-bold";
+    quickAddButton.title = `Añadir tarea a ${column.label}`;
+    quickAddButton.textContent = "+";
+
+    headerRight.append(countBadge, quickAddButton);
+
+    columnHeader.append(headerLabel, headerRight);
 
     const tasksList = document.createElement("div");
 
-    tasksList.className = "tasks-list flex flex-col gap-3";
+    tasksList.className = "tasks-list flex flex-col gap-2.5";
 
     tasksList.dataset.role = "tasks-list";
 
@@ -470,9 +567,13 @@ function ensureCategoryEntry(category) {
 
       countBadge,
 
+      quickAddButton,
+
       list: tasksList,
     });
   });
+
+  body.insertBefore(mobileTabs, board);
 
   const onHoldSection = document.createElement("div");
   onHoldSection.className =
@@ -510,32 +611,19 @@ function ensureCategoryEntry(category) {
   body.insertBefore(onHoldSection, notesInput);
 
   titleInput.dataset.role = "category-title";
+  titleInput.dataset.categoryId = category.id;
 
   collapseButton.dataset.role = "category-collapse";
+  collapseButton.dataset.categoryId = category.id;
 
   deleteButton.dataset.role = "category-delete";
+  deleteButton.dataset.categoryId = category.id;
 
   notesInput.dataset.role = "category-notes";
+  notesInput.dataset.categoryId = category.id;
 
   addTaskButton.dataset.role = "category-add-task";
-
-  // Event listener para las pestañas en móvil
-  board.addEventListener("click", (event) => {
-    const tabButton = event.target.closest("[data-role='column-tab']");
-    if (!tabButton) return;
-
-    const { columnKey } = tabButton.dataset;
-    board
-      .querySelectorAll("[data-role='column-tab']")
-      .forEach((btn) => btn.classList.remove("active"));
-    tabButton.classList.add("active");
-
-    board
-      .querySelectorAll(".board-column")
-      .forEach((col) =>
-        col.classList.toggle("hidden", col.dataset.columnKey !== columnKey)
-      );
-  });
+  addTaskButton.dataset.categoryId = category.id;
 
   entry = {
     id: category.id,
@@ -546,6 +634,10 @@ function ensureCategoryEntry(category) {
 
     titleInput,
 
+    progressText,
+
+    progressBar,
+
     collapseButton,
 
     deleteButton,
@@ -555,6 +647,8 @@ function ensureCategoryEntry(category) {
     body,
 
     board,
+
+    mobileTabs,
 
     addTaskButton,
 
@@ -615,6 +709,9 @@ function updateCategoryEntry(entry, category, autoFocus = false) {
     (!category.isCollapsed).toString()
   );
 
+  let totalTasks = 0;
+  let completedTasks = 0;
+
   TASK_COLUMNS.forEach((column) => {
     const columnEntry = entry.columns.get(column.key);
 
@@ -624,10 +721,32 @@ function updateCategoryEntry(entry, category, autoFocus = false) {
       ? category.tasks[column.key]
       : [];
 
+    totalTasks += tasks.length;
+    if (column.key === "completed") {
+      completedTasks = tasks.length;
+    }
+
     columnEntry.countBadge.textContent = String(tasks.length);
+    if (columnEntry.quickAddButton) {
+      columnEntry.quickAddButton.dataset.categoryId = category.id;
+    }
+
+    const mobileTabCount = entry.mobileTabs?.querySelector(`[data-column-key="${column.key}"] [data-role="mobile-tab-count"]`);
+    if (mobileTabCount) {
+      mobileTabCount.textContent = `(${tasks.length})`;
+    }
 
     renderTasksForColumn(category.id, column.key, tasks, columnEntry.list);
   });
+
+  if (entry.progressText && entry.progressBar) {
+    const percent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+    entry.progressText.textContent = totalTasks > 0 ? `${completedTasks}/${totalTasks} (${percent}%)` : "0 tareas";
+    entry.progressBar.style.width = `${percent}%`;
+    entry.progressBar.className = percent === 100
+      ? "category__progress-bar h-full rounded-full bg-emerald-500 transition-all duration-500"
+      : "category__progress-bar h-full rounded-full bg-sky-500 transition-all duration-500";
+  }
 
   const onHoldTasks = Array.isArray(category.tasks?.[ON_HOLD_KEY])
     ? category.tasks[ON_HOLD_KEY]
@@ -914,7 +1033,7 @@ function updateTaskEntry(entry, task, categoryId, columnKey) {
   }
 
   const shouldShowActions =
-    columnKey === "inProgress" || columnKey === "priority";
+    columnKey === "inProgress" || columnKey === "priority" || columnKey === "bugs";
 
   if (entry.actionsWrapper) {
     entry.actionsWrapper.classList.toggle("hidden", !shouldShowActions);
@@ -1063,21 +1182,25 @@ function toggleLoadingOverlay(isLoading) {
 
 function getColumnAccentColor(columnKey) {
   switch (columnKey) {
+    case "pending":
+      // Pendientes -> Verde
+      return "#10b981";
+
     case "inProgress":
-      // En curso -> Naranja (amber)
+      // En curso -> Ámbar / Naranja
       return "#f59e0b";
 
     case "priority":
-      // Prioritario -> Rojo
+      // Importante -> Rojo / Coral
       return "#ef4444";
 
-    case "completed":
-      // Terminados -> Azul (sky/blue)
-      return "#3b82f6";
+    case "bugs":
+      // Bugs -> Morado
+      return "#a855f7";
 
-    case "pending":
-      // Pendientes -> Verde (emerald)
-      return "#10b981";
+    case "completed":
+      // Terminados -> Azul
+      return "#3b82f6";
 
     default:
       return "#64748b";
@@ -1100,17 +1223,20 @@ function refreshTaskMeta(entry) {
 function getColumnColorClasses(columnKey) {
   switch (columnKey) {
     case "inProgress":
-      // En curso -> Naranja (un poco más saturado, sin borde)
+      // En curso -> Ámbar
       return "bg-amber-200 text-amber-800 hover:bg-amber-300";
     case "priority":
-      // Prioritario -> Rojo (un poco más saturado, sin borde)
-      return "bg-red-200 text-red-800 hover:bg-red-300";
+      // Importante -> Rojo
+      return "bg-rose-200 text-rose-800 hover:bg-rose-300";
+    case "bugs":
+      // Bugs -> Morado
+      return "bg-purple-200 text-purple-800 hover:bg-purple-300";
     case "completed":
-      // Terminados -> Azul (un poco más saturado, sin borde)
+      // Terminados -> Azul
       return "bg-sky-200 text-sky-800 hover:bg-sky-300";
     case "pending":
     default:
-      // Pendientes -> Verde (un poco más saturado, sin borde)
+      // Pendientes -> Verde
       return "bg-emerald-200 text-emerald-800 hover:bg-emerald-300";
   }
 }

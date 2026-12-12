@@ -21,9 +21,10 @@ function getSnapshot() {
 }
 
 function emit(change) {
+  const snapshot = getSnapshot();
   for (const listener of listeners) {
     try {
-      listener(change, getSnapshot());
+      listener(change, snapshot);
     } catch (error) {
       console.error('Error en listener de estado', error);
     }

@@ -12,7 +12,8 @@ export const CATEGORY_COLORS = [
 export const TASK_COLUMNS = [
   { key: 'pending', label: 'Pendientes', color: 'status-pending' },
   { key: 'inProgress', label: 'En curso', color: 'status-progress' },
-  { key: 'priority', label: 'Prioritario', color: 'status-priority' },
+  { key: 'priority', label: 'Importante', color: 'status-priority' },
+  { key: 'bugs', label: 'Bugs', color: 'status-bugs' },
   { key: 'completed', label: 'Terminados', color: 'status-done' }
 ];
 

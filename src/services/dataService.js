@@ -176,7 +176,7 @@ export const dataService = {
       };
     });
   },
-  addTask(categoryId, title = DEFAULT_TASK_TITLE) {
+  addTask(categoryId, title = DEFAULT_TASK_TITLE, columnKey = 'pending') {
     let createdTask = null;
     const payload = { categoryId };
 
@@ -190,8 +190,12 @@ export const dataService = {
         updatedAt: Date.now(),
         isTesting: false
       };
-      category.tasks.pending.unshift(createdTask);
-      payload.task = { id: createdTask.id, columnKey: 'pending' };
+      const targetColumn = COLUMN_KEYS.includes(columnKey) ? columnKey : 'pending';
+      if (!Array.isArray(category.tasks[targetColumn])) {
+        category.tasks[targetColumn] = [];
+      }
+      category.tasks[targetColumn].unshift(createdTask);
+      payload.task = { id: createdTask.id, columnKey: targetColumn };
     });
 
     return createdTask;

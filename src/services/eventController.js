@@ -44,7 +44,19 @@ export const eventController = {
     // Escucha cambios en el tamaño de la ventana para activar/desactivar SortableJS
     window.addEventListener("resize", () => queueSortableSetup());
 
-    stateManager.subscribe(queueSortableSetup);
+    stateManager.subscribe((change) => {
+      const type = change?.type;
+      if (
+        !type ||
+        type === "state:hydrate" ||
+        type === "state:reset" ||
+        type === "category:add" ||
+        type === "category:delete" ||
+        type === "category:reorder"
+      ) {
+        queueSortableSetup();
+      }
+    });
     syncService.init().catch((error) => {
       console.error("No se pudo iniciar la sincronización", error);
       notificationService.show(
@@ -62,6 +74,17 @@ function handleClick(event) {
     return;
   }
   const { role } = actionNode.dataset;
+  const categoryId =
+    actionNode.dataset.categoryId ||
+    actionNode.closest("[data-category-id]")?.dataset.categoryId ||
+    actionNode.closest(".category")?.dataset.categoryId;
+  const taskId =
+    actionNode.dataset.taskId ||
+    actionNode.closest("[data-task-id]")?.dataset.taskId ||
+    actionNode.closest(".task")?.dataset.taskId;
+  const columnKey =
+    actionNode.dataset.columnKey ||
+    actionNode.closest("[data-column-key]")?.dataset.columnKey;
 
   try {
     switch (role) {
@@ -82,23 +105,48 @@ function handleClick(event) {
           });
         });
         break;
+      case "theme-toggle": {
+        const nextTheme = uiService.toggleTheme();
+        notificationService.show(
+          nextTheme === "dark" ? "Modo oscuro activado." : "Modo claro activado.",
+          { type: "info" }
+        );
+        break;
+      }
       case "add-category":
         createCategory();
         break;
+      case "mobile-column-tab": {
+        if (categoryId && columnKey) {
+          uiService.setActiveMobileColumn(categoryId, columnKey);
+        }
+        break;
+      }
       case "category-collapse":
-        toggleCategoryCollapse(actionNode.dataset.categoryId);
+        if (categoryId) toggleCategoryCollapse(categoryId);
         break;
       case "category-delete":
-        promptDeleteCategory(actionNode.dataset.categoryId);
+        if (categoryId) promptDeleteCategory(categoryId);
         break;
       case "category-add-task":
-        addTask(actionNode.dataset.categoryId);
+        if (categoryId) addTask(categoryId);
         break;
+      case "column-add-task": {
+        if (!categoryId) break;
+        const task = dataService.addTask(categoryId, undefined, columnKey || "pending");
+        notificationService.show("Tarea añadida.", { type: "success" });
+        requestAnimationFrame(() => {
+          const list = uiService.getTasksListElement(categoryId, columnKey || "pending");
+          const node = list?.querySelector(`[data-task-id="${task.id}"] textarea`);
+          node?.focus();
+          node?.select?.();
+        });
+        break;
+      }
       case "task-actions-menu":
         toggleTaskActionsMenu(actionNode);
         break;
       case "task-action-set-testing": {
-        const { categoryId, taskId } = actionNode.dataset;
         if (!categoryId || !taskId) {
           closeAllTaskActionMenus();
           break;
@@ -143,10 +191,9 @@ function handleClick(event) {
         break;
       }
       case "task-details":
-        openTaskDetails(
-          actionNode.dataset.categoryId,
-          actionNode.dataset.taskId
-        );
+        if (categoryId && taskId) {
+          openTaskDetails(categoryId, taskId);
+        }
         break;
       case "export-pdf":
         exportToPdf();
@@ -155,13 +202,11 @@ function handleClick(event) {
         openTrashModal();
         break;
       case "onhold-open": {
-        const { categoryId } = actionNode.dataset;
         if (!categoryId) break;
         openOnHoldModal(categoryId);
         break;
       }
       case "onhold-task": {
-        const { categoryId, taskId } = actionNode.dataset;
         if (!categoryId || !taskId) break;
 
         const modalList = actionNode.closest('[data-role="onhold-modal-list"]');
@@ -254,7 +299,16 @@ function handleBlur(event) {
 }
 
 function handleKeydown(event) {
-  const role = event.target.dataset.role;
+  if (event.key === "Escape") {
+    closeAllTaskActionMenus();
+    uiService.closeTopModal();
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    return;
+  }
+
+  const role = event.target.dataset?.role;
   if (!role) return;
 
   if (role === "category-title" && event.key === "Enter") {
@@ -273,7 +327,7 @@ function handleKeydown(event) {
     });
   }
 
-  if (role === "task-title" && event.key === "Enter") {
+  if (role === "task-title" && event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     event.target.blur();
     notificationService.show("Tarea actualizada.", { type: "success" });
@@ -501,14 +555,6 @@ function queueSortableSetup() {
   if (sortableState.pendingSetup) return;
   sortableState.pendingSetup = true;
   requestAnimationFrame(() => {
-    // Destruye todas las instancias de Sortable si estamos en vista móvil
-    if (isMobileView()) {
-      destroyAllSortables();
-      sortableState.pendingSetup = false;
-      // Forzamos un re-render de la UI para que muestre los botones de acciones en móvil.
-      uiService.render(stateManager.getState()); // Llamada corregida
-      return;
-    }
     sortableState.pendingSetup = false;
     initCategorySortable();
     initTaskSortables();
@@ -519,13 +565,15 @@ function initCategorySortable() {
   const board = document.querySelector('[data-role="categories-board"]');
   if (!board) return;
 
-  // Si ya existe o estamos en móvil, no hacemos nada.
   if (sortableState.categories) return;
 
   sortableState.categories = Sortable.create(board, {
     animation: 250,
     handle: ".category__header",
     draggable: ".category",
+    delay: 150,
+    delayOnTouchOnly: true,
+    touchStartThreshold: 5,
     onEnd: () => {
       const ids = Array.from(board.children).map(
         (node) => node.dataset.categoryId
@@ -547,6 +595,14 @@ function initTaskSortables() {
       group: `category-${categoryId}`,
       animation: 200,
       draggable: ".task",
+      delay: 150,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 5,
+      onStart: () => {
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          navigator.vibrate(30);
+        }
+      },
       onEnd: (event) => handleTaskSort(event, categoryId, columnKey),
     });
 

@@ -84,6 +84,8 @@ async function handleAuthChange(user) {
   subscribeToRemoteState(user.uid);
 }
 
+let inFlightSaveTimestamp = 0;
+
 function subscribeToRemoteState(uid) {
   skipNextRemoteEmission = true;
   unsubscribeRemote = subscribeToUserState(uid, (remoteState) => {
@@ -93,6 +95,15 @@ function subscribeToRemoteState(uid) {
       return;
     }
     if (isApplyingRemote) return;
+    const currentState = stateManager.getState();
+    if (currentState.metadata?.needsPersist) {
+      return;
+    }
+    const localChangeAt = currentState.metadata?.lastChangeAt ?? 0;
+    const remoteSyncedAt = remoteState.metadata?.lastSyncedAt ?? 0;
+    if (localChangeAt > remoteSyncedAt) {
+      return;
+    }
     try {
       isApplyingRemote = true;
       dataService.hydrate(remoteState);
@@ -120,13 +131,25 @@ function scheduleSave() {
 
 async function executeSave() {
   if (!currentUser) return;
+  const stateSnapshot = stateManager.getState();
+  const changeTimestamp = stateSnapshot.metadata?.lastChangeAt ?? Date.now();
+  inFlightSaveTimestamp = changeTimestamp;
   const snapshot = dataService.getSerializableState();
   try {
     stateManager.setSyncing(true);
     await saveUserState(currentUser.uid, snapshot);
-    stateManager.markPersisted(Date.now());
+    
+    const currentState = stateManager.getState();
+    const latestChange = currentState.metadata?.lastChangeAt ?? 0;
+    
+    if (latestChange <= inFlightSaveTimestamp) {
+      stateManager.markPersisted(Date.now());
+    } else {
+      scheduleSave();
+    }
   } catch (error) {
     console.error("Error guardando cambios en Firestore", error);
+    scheduleSave();
   } finally {
     stateManager.setSyncing(false);
     saveTimer = null;

@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-slate-900">
+<html lang="es" class="h-full">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PlannerGPT</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23059669' d='M7 4a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm0 2h10a1 1 0 0 1 1 1v2H6V7a1 1 0 0 1 1-1Zm-1 5h12v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8Z'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Planner</title>
+    
+    <!-- PWA Web App Manifest & Icons -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    
+    <!-- Mobile PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Planner" />
+    <meta name="theme-color" content="#090d16" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e2e8f0" media="(prefers-color-scheme: light)" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,41 +25,49 @@
     <!-- Quill Rich Text Editor -->
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-    <script type="module" crossorigin src="/assets/index-D8oSQFzf.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DmUKVZr_.css">
+    <script type="module" crossorigin src="/assets/index-CEXiQzBJ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Jv8L7bc6.css">
   </head>
-  <body class="h-full bg-slate-900 text-slate-100">
+  <body class="h-full">
     <div id="app" class="min-h-full"></div>
 
     <template id="category-template">
       <section class="category flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
-        <header class="category__header flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-4">
-          <div class="flex items-center gap-3">
-            <span class="category__color h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-            <input class="category__title w-full max-w-xs rounded-lg border-0 bg-transparent px-3 py-2 text-lg font-semibold text-slate-800 outline-none transition focus:border focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-300" placeholder="Nombre de la categoría" />
+        <header class="category__header flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
+          <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+            <span class="category__color h-3 w-3 rounded-full bg-emerald-500 shadow-sm shrink-0"></span>
+            <input class="category__title w-full max-w-sm rounded-lg border-0 bg-transparent px-3 py-1.5 text-lg font-semibold text-slate-800 outline-none transition focus:border focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-300" placeholder="Nombre de la categoría" />
           </div>
-          <div class="flex items-center gap-2 text-sm text-slate-700">
-            <button class="category__collapse inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-emerald-300 hover:text-emerald-500" title="Colapsar sección">
-              <span class="sr-only">Colapsar</span>
-              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
-              </svg>
-            </button>
-            <button class="category__delete inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100" title="Eliminar sección">
-              <span class="sr-only">Eliminar</span>
-              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M9 2a1 1 0 0 0-.894.553L7.382 4H4a1 1 0 1 0 0 2h.293l.823 10.266A2 2 0 0 0 7.11 18h5.78a2 2 0 0 0 1.994-1.734L15.707 6H16a1 1 0 1 0 0-2h-3.382l-.724-1.447A1 1 0 0 0 11 2H9Zm1 5a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V8a1 1 0 0 1 1-1Zm-3 1a1 1 0 0 1 2 0v6a1 1 0 1 1-2 0V8Z" clip-rule="evenodd" />
-              </svg>
-            </button>
+          <div class="flex items-center gap-4 text-sm text-slate-700">
+            <div class="category__progress flex items-center gap-2 text-xs font-medium text-slate-500">
+              <span class="category__progress-text">0/0</span>
+              <div class="h-2 w-16 sm:w-24 overflow-hidden rounded-full bg-slate-200/80 shadow-inner">
+                <div class="category__progress-bar h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-role="category-collapse" class="category__collapse inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-emerald-300 hover:text-emerald-500 cursor-pointer shadow-xs" title="Colapsar sección">
+                <span class="sr-only">Colapsar</span>
+                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                </svg>
+              </button>
+              <button data-role="category-delete" class="category__delete inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100 cursor-pointer shadow-xs" title="Eliminar sección">
+                <span class="sr-only">Eliminar</span>
+                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M9 2a1 1 0 0 0-.894.553L7.382 4H4a1 1 0 1 0 0 2h.293l.823 10.266A2 2 0 0 0 7.11 18h5.78a2 2 0 0 0 1.994-1.734L15.707 6H16a1 1 0 1 0 0-2h-3.382l-.724-1.447A1 1 0 0 0 11 2H9Zm1 5a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V8a1 1 0 0 1 1-1Zm-3 1a1 1 0 0 1 2 0v6a1 1 0 1 1-2 0V8Z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
           </div>
         </header>
         <div class="category__body grid gap-4 p-4">
-          <button class="category__add-task inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100">
-            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white">+</span>
+          <button data-role="category-add-task" class="category__add-task inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-100 cursor-pointer">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs font-bold">+</span>
             Añadir tarea
           </button>
-          <div class="category__board grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
-          <textarea class="category__notes min-h-[120px] resize-y rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-300" placeholder="Notas de la categoría..."></textarea>
+          <div class="category__board grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"></div>
+          <textarea data-role="category-notes" class="category__notes min-h-[100px] resize-y rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-300" placeholder="Notas de la categoría..."></textarea>
         </div>
       </section>
     </template>

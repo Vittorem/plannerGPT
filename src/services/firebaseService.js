@@ -275,6 +275,10 @@ export function subscribeToUserState(uid, callback) {
       callback(null);
       return;
     }
+    // Ignora eventos generados localmente por la propia escritura del cliente
+    if (snapshot.metadata.hasPendingWrites) {
+      return;
+    }
     const data = snapshot.data();
     callback(
       normalizeRemoteState({

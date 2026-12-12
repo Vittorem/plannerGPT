@@ -11,6 +11,17 @@
           "https-planner-victor-2-0"
         ]
       }
+    },
+    "plannergpt-9301e": {
+      "hosting": {
+        "main": [
+          "plannergpt-9301e"
+        ],
+        "victor": [
+          "planner-victor-app"
+        ]
+      }
     }
-  }
+  },
+  "etags": {}
 }
